@@ -1,0 +1,14 @@
+# Agent skills and project instructions
+.claude/
+.agents/
+docs/
+CLAUDE.md
+skills-lock.json
+
+# Generated files
+.next/
+out/
+build/
+coverage/
+next-env.d.ts
+package-lock.json
