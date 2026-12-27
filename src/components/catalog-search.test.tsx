@@ -14,7 +14,7 @@ const submit = () =>
   fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
 test("searches on submit, not while typing, and starts from page 1", () => {
-  render(<CatalogSearch query={{ search: "limbo", page: 4 }} />);
+  render(<CatalogSearch query={{ search: "limbo", genre: "", page: 4 }} />);
 
   type("  portal & co ");
   expect(push).not.toHaveBeenCalled();
@@ -24,8 +24,22 @@ test("searches on submit, not while typing, and starts from page 1", () => {
   expect(field()).toHaveValue("portal & co");
 });
 
+test("keeps the genre in a new search, also before the JavaScript loads", () => {
+  const { container } = render(
+    <CatalogSearch query={{ search: "limbo", genre: "puzzle", page: 4 }} />,
+  );
+
+  expect(
+    Object.fromEntries(new FormData(container.querySelector("form")!)),
+  ).toEqual({ search: "limbo", genre: "puzzle" });
+
+  type("portal");
+  submit();
+  expect(push.mock.calls).toEqual([["/games?search=portal&genre=puzzle"]]);
+});
+
 test("shows the whole catalog after a blank search", () => {
-  render(<CatalogSearch query={{ search: "limbo", page: 1 }} />);
+  render(<CatalogSearch query={{ search: "limbo", genre: "", page: 1 }} />);
 
   type("   ");
   submit();
@@ -34,18 +48,18 @@ test("shows the whole catalog after a blank search", () => {
 });
 
 test("limits the search text to 100 characters", () => {
-  render(<CatalogSearch query={{ search: "", page: 1 }} />);
+  render(<CatalogSearch query={{ search: "", genre: "", page: 1 }} />);
 
   expect(field()).toHaveAttribute("maxlength", "100");
 });
 
 test("follows the address, for example after Back", () => {
   const { rerender } = render(
-    <CatalogSearch query={{ search: "portal", page: 1 }} />,
+    <CatalogSearch query={{ search: "portal", genre: "", page: 1 }} />,
   );
   type("unfinished");
 
-  rerender(<CatalogSearch query={{ search: "limbo", page: 1 }} />);
+  rerender(<CatalogSearch query={{ search: "limbo", genre: "", page: 1 }} />);
 
   expect(field()).toHaveValue("limbo");
 });

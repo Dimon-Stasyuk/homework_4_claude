@@ -16,7 +16,7 @@ export function NoGamesFound({ children }: { children: React.ReactNode }) {
       <EmptyHeader>
         <EmptyTitle>{children}</EmptyTitle>
         <EmptyDescription>
-          Try another name or clear the search.
+          Try another name or clear the filter.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
@@ -25,7 +25,7 @@ export function NoGamesFound({ children }: { children: React.ReactNode }) {
           // Without `cn`, the transparent border of the base style hides the outline.
           className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
         >
-          Clear search
+          Clear search and filter
         </Link>
       </EmptyContent>
     </Empty>

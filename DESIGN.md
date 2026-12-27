@@ -127,11 +127,11 @@ depth comes from the art and from surface color.
 | Cover             | `Cover`, with a neutral placeholder when there is no image         |
 | Search            | `CatalogSearch`, a `Field` with `InputGroup` and a "Search" button |
 | Catalog pages     | `CatalogPages`, `outline` links to the pages that exist            |
-| Genre filter      | `ToggleGroup`, `size="lg"`, one value at a time                    |
+| Genre filter      | `GenreFilter`, a `ToggleGroup`; `GenresFailed` when it cannot load |
 | Platform or genre | `Badge`, `secondary` or `outline`                                  |
 | Loading           | `Skeleton` in the shape of the content                             |
 | Request failed    | `RequestFailed`, a `destructive` `Alert` with "Try again"          |
-| Nothing found     | `NoGamesFound`, an `Empty` with "Clear search"                     |
+| Nothing found     | `NoGamesFound`, an `Empty` with "Clear search and filter"          |
 | Unknown game      | `GameNotFound`, an `Empty` with "Browse the catalog"               |
 
 Page-level controls are 44px high. The `sm` and `xs` sizes are for dense places

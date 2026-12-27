@@ -12,6 +12,9 @@ export const CATALOG_PAGE_SIZE = 21;
 /** Keeps a slug from an address, such as "..", from changing the RAWG path. */
 const SLUG = /^[\w-]+$/;
 
+/** RAWG reads a number as the id of a genre, so the filter would not show it. */
+const GENRE_SLUG = /^(?!\d+$)[\w-]+$/;
+
 /**
  * For a 404. Gone after one hour: the "hours" profile could serve it for a day.
  * Next.js requires `expire` to be longer than `revalidate`.
@@ -30,6 +33,10 @@ export type GameSummary = {
   year: string | null;
   rating: number | null;
 };
+
+export type Genre = { slug: string; name: string };
+
+export type GenresResult = { ok: true; genres: Genre[] } | { ok: false };
 
 type GamesPage = { games: GameSummary[]; hasNextPage: boolean };
 
@@ -84,14 +91,29 @@ type RawgGameDetails = RawgGame & {
 
 /**
  * Gets one page of the Catalog, 21 games at most. Without a search, the most
- * popular games come first. A page past the end has no games.
+ * popular games come first. A page past the end and an unknown genre have no
+ * games.
  */
 export async function searchCatalog({
   search,
+  genre,
   page,
 }: CatalogQuery): Promise<CatalogResult> {
+  if (genre && !GENRE_SLUG.test(genre)) {
+    return { ok: true, games: [], hasNextPage: false };
+  }
   try {
-    return { ok: true, ...(await fetchCatalogPage(search, page)) };
+    return { ok: true, ...(await fetchCatalogPage(search, genre, page)) };
+  } catch {
+    // The cause is already in the log.
+    return { ok: false };
+  }
+}
+
+/** Gets all genres of RAWG, for the filter of the Catalog. */
+export async function getGenres(): Promise<GenresResult> {
+  try {
+    return { ok: true, genres: await fetchGenres() };
   } catch {
     // The cause is already in the log.
     return { ok: false };
@@ -118,6 +140,7 @@ export const getGame = cache(async (slug: string): Promise<GameResult> => {
 // throws, so a failure cannot replace good data or stay for 24 hours.
 async function fetchCatalogPage(
   search: string,
+  genre: string,
   page: number,
 ): Promise<GamesPage> {
   "use cache: remote";
@@ -125,6 +148,7 @@ async function fetchCatalogPage(
   const { path, status, body } = await request("/games", {
     // Any `ordering` would replace RAWG's own order, which puts the best match first.
     ...(search ? { search } : { ordering: "-added" }),
+    ...(genre ? { genres: genre } : {}),
     ...(page > 1 ? { page: String(page) } : {}),
     page_size: String(CATALOG_PAGE_SIZE),
   });
@@ -145,6 +169,20 @@ async function fetchCatalogPage(
     games: list.results.map(toGameSummary),
     hasNextPage: Boolean(list.next),
   };
+}
+
+async function fetchGenres(): Promise<Genre[]> {
+  "use cache: remote";
+  cacheLife("weeks");
+
+  // RAWG has 19 genres. The page size leaves room for more.
+  const { path, status, body } = await request("/genres", { page_size: "40" });
+  const list = body as { results?: Genre[] } | null;
+  // An empty list would hide the filter for a week, so it counts as a failure.
+  if (!Array.isArray(list?.results) || list.results.length === 0) {
+    throw failure(`invalid response, status ${status}, path ${path}`);
+  }
+  return list.results.map(({ slug, name }) => ({ slug, name }));
 }
 
 async function fetchGame(slug: string): Promise<GameResult> {

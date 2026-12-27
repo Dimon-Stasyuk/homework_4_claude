@@ -5,6 +5,7 @@ import { CatalogSearch } from "@/components/catalog-search";
 import { GameCard } from "@/components/game-card";
 import { FactPanel } from "@/components/game-details";
 import { GameNotFound } from "@/components/game-not-found";
+import { GenreFilter, GenresFailed } from "@/components/genre-filter";
 import { NoGamesFound } from "@/components/no-games-found";
 import { RequestFailed } from "@/components/request-failed";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +19,6 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { SampleCover } from "./sample-cover";
 import {
   contrast,
@@ -53,7 +53,14 @@ const BUTTON_VARIANTS = [
 
 const BUTTON_STATES = ["default", "hover", "focus", "active", "disabled"];
 
-const GENRES = ["All genres", "Adventure", "Puzzle", "Racing", "Strategy"];
+const GENRES = [
+  { slug: "adventure", name: "Adventure" },
+  { slug: "puzzle", name: "Puzzle" },
+  { slug: "racing", name: "Racing" },
+  { slug: "strategy", name: "Strategy" },
+];
+
+const SAMPLE_QUERY = { search: "portal", genre: "puzzle", page: 2 };
 
 /** Without a cover, so that the card shows the placeholder. */
 const SAMPLE_GAME = {
@@ -199,7 +206,7 @@ export default function StyleguidePage() {
       </Section>
 
       <Section title="Search, filter and pages">
-        <CatalogSearch query={{ search: "portal", page: 2 }} />
+        <CatalogSearch query={SAMPLE_QUERY} />
         <FieldGroup className="max-w-md">
           <Field data-invalid>
             <FieldLabel htmlFor="styleguide-year">Released after</FieldLabel>
@@ -227,19 +234,9 @@ export default function StyleguidePage() {
             </FieldDescription>
           </Field>
         </FieldGroup>
-        <ToggleGroup
-          aria-label="Filter by genre"
-          size="lg"
-          defaultValue={["Puzzle"]}
-          className="flex-wrap"
-        >
-          {GENRES.map((genre) => (
-            <ToggleGroupItem key={genre} value={genre}>
-              {genre}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-        <CatalogPages query={{ search: "portal", page: 2 }} hasNextPage />
+        <GenreFilter genres={GENRES} query={SAMPLE_QUERY} />
+        <GenresFailed />
+        <CatalogPages query={SAMPLE_QUERY} hasNextPage />
       </Section>
 
       <Section title="Game and badges">

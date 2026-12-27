@@ -3,6 +3,10 @@ import { Suspense } from "react";
 import { CatalogPages } from "@/components/catalog-pages";
 import { CatalogSearch } from "@/components/catalog-search";
 import { GameGrid, GameGridSkeleton } from "@/components/game-grid";
+import {
+  GenreFilterLoader,
+  GenreFilterSkeleton,
+} from "@/components/genre-filter";
 import { NoGamesFound } from "@/components/no-games-found";
 import { RequestFailed } from "@/components/request-failed";
 import {
@@ -10,7 +14,7 @@ import {
   type CatalogQuery,
   parseCatalogQuery,
 } from "@/lib/catalog-query";
-import { searchCatalog } from "@/lib/rawg";
+import { getGenres, searchCatalog } from "@/lib/rawg";
 
 type Props = PageProps<"/games">;
 
@@ -25,8 +29,13 @@ export default function CatalogPage({ searchParams }: Props) {
   return (
     <main className="mx-auto flex max-w-7xl flex-col gap-8 px-5 pt-6 pb-24 md:px-12">
       <h1 className="text-title">Catalog</h1>
-      <Suspense fallback={<CatalogSearch query={{ search: "", page: 1 }} />}>
+      <Suspense
+        fallback={<CatalogSearch query={{ search: "", genre: "", page: 1 }} />}
+      >
         <SearchFromAddress query={query} />
+      </Suspense>
+      <Suspense fallback={<GenreFilterSkeleton />}>
+        <GenresFromAddress query={query} />
       </Suspense>
       <Suspense fallback={<GameGridSkeleton />}>
         <ResultsFromAddress query={query} />
@@ -37,6 +46,13 @@ export default function CatalogPage({ searchParams }: Props) {
 
 async function SearchFromAddress({ query }: { query: Promise<CatalogQuery> }) {
   return <CatalogSearch query={await query} />;
+}
+
+async function GenresFromAddress({ query }: { query: Promise<CatalogQuery> }) {
+  // The address comes first: without it, the build would ask RAWG for the genres.
+  const current = await query;
+
+  return <GenreFilterLoader genres={getGenres()} query={current} />;
 }
 
 async function ResultsFromAddress({ query }: { query: Promise<CatalogQuery> }) {

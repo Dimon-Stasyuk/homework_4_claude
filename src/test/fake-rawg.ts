@@ -33,6 +33,25 @@ export function rawgList(
   });
 }
 
+/** The list of genres, cut down to three. */
+export function rawgGenres() {
+  return Response.json({
+    count: 3,
+    next: null,
+    previous: null,
+    results: [
+      { id: 4, name: "Action", slug: "action", games_count: 190000 },
+      { id: 7, name: "Puzzle", slug: "puzzle", games_count: 97000 },
+      {
+        id: 5,
+        name: "RPG",
+        slug: "role-playing-games-rpg",
+        games_count: 60000,
+      },
+    ],
+  });
+}
+
 /** The answer of RAWG to a page past the end. */
 export function rawgInvalidPage() {
   return Response.json({ detail: "Invalid page." }, { status: 404 });

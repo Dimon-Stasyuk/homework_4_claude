@@ -2,6 +2,8 @@
 export type CatalogQuery = {
   /** The name to search for. Empty when there is no search. */
   search: string;
+  /** A RAWG genre slug, not checked. Empty when there is no filter. */
+  genre: string;
   /** Starts from 1. */
   page: number;
 };
@@ -23,15 +25,19 @@ export function toSearch(text: string) {
 export function parseCatalogQuery(params: SearchParams): CatalogQuery {
   return {
     search: toSearch(first(params.search)),
+    genre: first(params.genre).trim(),
     page: toPage(first(params.page)),
   };
 }
 
 /** The address of a Catalog page. Default values stay out of it. */
-export function catalogHref({ search, page }: CatalogQuery) {
+export function catalogHref({ search, genre, page }: CatalogQuery) {
   const params = new URLSearchParams();
   if (search) {
     params.set("search", search);
+  }
+  if (genre) {
+    params.set("genre", genre);
   }
   if (page > 1) {
     params.set("page", String(page));
