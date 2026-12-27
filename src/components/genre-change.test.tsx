@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { CatalogQuery } from "@/lib/catalog-query";
-import { CatalogNavigation } from "./catalog-navigation";
+import { GenreChangeProvider } from "./genre-change";
 import { CatalogSearch } from "./catalog-search";
 import { GenreFilter } from "./genre-filter";
 
@@ -20,10 +20,10 @@ function openCatalog(start: Partial<CatalogQuery> = {}) {
   const controls = (query: Partial<CatalogQuery>) => {
     const full = { search: "", genre: "", page: 1, ...query };
     return (
-      <CatalogNavigation>
+      <GenreChangeProvider>
         <CatalogSearch query={full} />
         <GenreFilter genres={GENRES} query={full} />
-      </CatalogNavigation>
+      </GenreChangeProvider>
     );
   };
   const { rerender } = render(controls(start));

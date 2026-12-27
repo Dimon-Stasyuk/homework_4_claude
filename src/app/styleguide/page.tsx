@@ -166,7 +166,7 @@ export default function StyleguidePage() {
         </div>
       </Section>
 
-      <Section title="Buttons">
+      <Section title="Buttons and links">
         <div
           className="overflow-x-auto"
           tabIndex={0}
@@ -212,6 +212,17 @@ export default function StyleguidePage() {
             </tbody>
           </table>
         </div>
+        <p className="flex flex-wrap gap-6">
+          <a href="#content" className="underline-offset-4 hover:underline">
+            Link in the header
+          </a>
+          <a
+            href="#content"
+            className="underline underline-offset-4 hover:decoration-2"
+          >
+            Link in a text
+          </a>
+        </p>
       </Section>
 
       <Section title="Search, filter and pages">

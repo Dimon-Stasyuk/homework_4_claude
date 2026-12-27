@@ -3,7 +3,7 @@
 import { SearchIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, use, useId, useState } from "react";
-import { CatalogNavigationContext } from "@/components/catalog-navigation";
+import { GenreChangeContext } from "@/components/genre-change";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
@@ -25,7 +25,7 @@ export function CatalogSearch({ query }: { query: CatalogQuery }) {
   const href = catalogHref(query);
   const [text, setText] = useState(query.search);
   const [shownHref, setShownHref] = useState(href);
-  const { genreChange } = use(CatalogNavigationContext);
+  const { genreChange } = use(GenreChangeContext);
   const [seenGenreChange, setSeenGenreChange] = useState(genreChange);
 
   // The address changed, for example after Back. A `key` would also reset the

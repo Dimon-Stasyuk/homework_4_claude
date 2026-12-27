@@ -25,7 +25,9 @@ export function RequestFailed({
       <AlertDescription>
         The game database didn&apos;t respond. Try again in a moment.
       </AlertDescription>
+      {/* Without `aria-live`, the new label would announce the whole alert again. */}
       <Button
+        aria-live="off"
         variant="outline"
         size="lg"
         className="col-start-2 mt-3 justify-self-start text-foreground aria-disabled:opacity-50"

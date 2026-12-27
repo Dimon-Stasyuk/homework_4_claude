@@ -8,7 +8,7 @@ import {
   useOptimistic,
   useState,
 } from "react";
-import { CatalogNavigationContext } from "@/components/catalog-navigation";
+import { GenreChangeContext } from "@/components/genre-change";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { catalogHref, type CatalogQuery } from "@/lib/catalog-query";
@@ -62,7 +62,7 @@ export function GenreFilter({
   query: CatalogQuery;
 }) {
   const router = useRouter();
-  const { setGenreChange } = use(CatalogNavigationContext);
+  const { setGenreChange } = use(GenreChangeContext);
   // Marks the new genre at once, while its games still load.
   const [selected, setSelected] = useOptimistic(query.genre);
 

@@ -81,7 +81,7 @@ raw hex values or `dark:` color overrides in features.
 | `border`, `input`          | Dividers (`border`), control outlines (`input`)       |
 | `ring`                     | Keyboard focus                                        |
 
-On hover, a control stands out more, never less. An unselected filter mixes 10%
+On hover, an unselected filter stands out more, never less: it mixes 10%
 `foreground` into its `secondary` fill. `muted` there would fade into the page.
 
 Text needs a contrast of at least 4.5:1. The outline of a control is `input` in
@@ -146,8 +146,8 @@ depth comes from the art and from surface color.
 the Picks, `h2` in the catalog. `RequestFailed` is about the games by default. On
 a page without another heading, pass it a title as an `h1`.
 
-A link shows an underline on hover. A link that is always underlined gets a
-thicker one. "Skip to content" is the first link of every page and shows only
+A text link shows an underline on hover. One that is always underlined gets a
+thicker line. "Skip to content" is the first link of every page and shows only
 with the keyboard focus.
 
 Page-level controls are 44px high. The `sm` and `xs` sizes are for dense places

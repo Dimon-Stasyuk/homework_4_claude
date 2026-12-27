@@ -25,6 +25,9 @@ test("says that it loads while it tries again", async () => {
     await screen.findByRole("button", { name: "Loading…" }),
   ).toHaveAttribute("aria-disabled", "true");
 
+  // The alert around the button must not announce its new label.
+  expect(screen.getByRole("button")).toHaveAttribute("aria-live", "off");
+
   await act(async () => finish());
   expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
 });

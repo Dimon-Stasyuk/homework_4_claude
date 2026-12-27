@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CatalogNavigation } from "@/components/catalog-navigation";
+import { GenreChangeProvider } from "@/components/genre-change";
 import { CatalogPages } from "@/components/catalog-pages";
 import { CatalogSearch } from "@/components/catalog-search";
 import { GameGrid, GameGridSkeleton } from "@/components/game-grid";
@@ -34,7 +34,7 @@ export default function CatalogPage({ searchParams }: Props) {
   return (
     <main className="mx-auto flex max-w-7xl flex-col gap-8 px-5 pt-6 pb-24 md:px-12">
       <h1 className="text-title">Catalog</h1>
-      <CatalogNavigation>
+      <GenreChangeProvider>
         <Suspense
           fallback={
             <CatalogSearch query={{ search: "", genre: "", page: 1 }} />
@@ -45,7 +45,7 @@ export default function CatalogPage({ searchParams }: Props) {
         <Suspense fallback={<GenreFilterSkeleton />}>
           <GenresFromAddress query={query} />
         </Suspense>
-      </CatalogNavigation>
+      </GenreChangeProvider>
       {/* Stays in the page: screen readers can miss a live region that is new. */}
       <div aria-live="polite" className="sr-only">
         <Suspense fallback={null}>
@@ -111,17 +111,17 @@ async function ResultsFromAddress({ query, result }: ResultProps) {
 
 async function CatalogResults({
   query,
-  result: pending,
+  result,
 }: {
   query: CatalogQuery;
   result: Promise<CatalogResult>;
 }) {
-  const result = await pending;
+  const current = await result;
 
-  if (!result.ok) {
+  if (!current.ok) {
     return <RequestFailed />;
   }
-  if (result.games.length === 0) {
+  if (current.games.length === 0) {
     return (
       <NoGamesFound>
         <h2>No games found</h2>
@@ -130,8 +130,8 @@ async function CatalogResults({
   }
   return (
     <div className="flex flex-col gap-12">
-      <GameGrid games={result.games} />
-      <CatalogPages query={query} hasNextPage={result.hasNextPage} />
+      <GameGrid games={current.games} />
+      <CatalogPages query={query} hasNextPage={current.hasNextPage} />
     </div>
   );
 }
