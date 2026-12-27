@@ -5,12 +5,11 @@ import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
-  const { resolvedTheme, systemTheme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
 
+  // Store the chosen theme itself, so later system changes do not override it.
   function toggle() {
-    const next = resolvedTheme === "dark" ? "light" : "dark";
-    // Going back to the system theme clears the override instead of pinning it.
-    setTheme(next === systemTheme ? "system" : next);
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
   }
 
   // The server does not know the theme, so render both states and let CSS pick one.

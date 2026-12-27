@@ -58,10 +58,14 @@ Project skeleton without business logic. The name is temporary.
 ## Structure
 
 ```text
+DESIGN.md        # Design rules and tokens of the Vesper theme
 src/
-├── app/   # Routes, layouts and global styles
-└── lib/   # Shared utilities
+├── app/         # Routes, layouts and global styles
+├── components/  # Shared components
+└── lib/         # Shared utilities
 ```
+
+The `/styleguide` route shows the design system in the running app.
 
 The shadcn CLI puts UI components in `src/components/ui`. Add one with
 `npx shadcn@latest add <component>`. Tests live next to the code they cover, as

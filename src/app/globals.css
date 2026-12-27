@@ -4,10 +4,31 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* The styleguide pins interaction states with data-preview="hover" and "active". */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-preview="hover"] {
+    @slot;
+  }
+}
+@custom-variant active (&:active, &[data-preview="active"]);
 
 @theme inline {
   --font-heading: var(--font-tenor-sans);
   --font-sans: var(--font-figtree);
+  --text-display: clamp(2.75rem, 1.9rem + 3.6vw, 4.75rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.015em;
+  --text-title: clamp(2rem, 1.75rem + 1.1vw, 2.5rem);
+  --text-title--line-height: 1.1;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.2;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -52,7 +73,8 @@
  * Vesper theme. The interface stays nearly colorless so that cover art sets the mood.
  * Keep text pairs at 4.5:1 or more, and input and ring at 3:1 or more.
  */
-:root {
+:root,
+.light {
   color-scheme: light;
   --background: #dfe8e4;
   --foreground: #10211f;
@@ -125,7 +147,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
@@ -139,7 +161,8 @@
     @apply font-heading;
   }
   /* A solid ring with a halo in the page color stays visible on top of cover art. */
-  :focus-visible {
+  :focus-visible,
+  [data-preview="focus"] {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--background);
