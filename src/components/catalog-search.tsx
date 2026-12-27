@@ -1,0 +1,73 @@
+"use client";
+
+import { SearchIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { type SubmitEvent, useId, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import {
+  catalogHref,
+  type CatalogQuery,
+  SEARCH_MAX_LENGTH,
+  toSearch,
+} from "@/lib/catalog-query";
+
+/** The search field of the Catalog. It runs on submit and follows the address. */
+export function CatalogSearch({ query }: { query: CatalogQuery }) {
+  const router = useRouter();
+  const id = useId();
+  const href = catalogHref(query);
+  const [text, setText] = useState(query.search);
+  const [shownHref, setShownHref] = useState(href);
+
+  // The address changed, for example after Back. A `key` would also reset the
+  // text, but the field would lose the focus after each search.
+  if (href !== shownHref) {
+    setShownHref(href);
+    setText(query.search);
+  }
+
+  function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const search = toSearch(text);
+    setText(search);
+    router.push(catalogHref({ search, page: 1 }));
+  }
+
+  return (
+    // `action` makes the search work before the JavaScript loads.
+    <form
+      role="search"
+      action="/games"
+      onSubmit={submit}
+      className="flex max-w-xl items-end gap-3"
+    >
+      <Field className="flex-1">
+        <FieldLabel htmlFor={id}>Search games</FieldLabel>
+        <InputGroup>
+          <InputGroupAddon>
+            <SearchIcon aria-hidden />
+          </InputGroupAddon>
+          <InputGroupInput
+            id={id}
+            type="search"
+            name="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            maxLength={SEARCH_MAX_LENGTH}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+        </InputGroup>
+      </Field>
+      <Button type="submit" size="lg">
+        Search
+      </Button>
+    </form>
+  );
+}

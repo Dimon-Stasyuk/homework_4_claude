@@ -1,20 +1,14 @@
-import { SearchIcon, SearchXIcon } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { CatalogPages } from "@/components/catalog-pages";
+import { CatalogSearch } from "@/components/catalog-search";
 import { GameCard } from "@/components/game-card";
 import { FactPanel } from "@/components/game-details";
 import { GameNotFound } from "@/components/game-not-found";
+import { NoGamesFound } from "@/components/no-games-found";
 import { RequestFailed } from "@/components/request-failed";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
 import {
   Field,
   FieldDescription,
@@ -23,11 +17,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { SampleCover } from "./sample-cover";
@@ -209,21 +198,9 @@ export default function StyleguidePage() {
         </div>
       </Section>
 
-      <Section title="Search and filter">
+      <Section title="Search, filter and pages">
+        <CatalogSearch query={{ search: "portal", page: 2 }} />
         <FieldGroup className="max-w-md">
-          <Field>
-            <FieldLabel htmlFor="styleguide-search">Search games</FieldLabel>
-            <InputGroup>
-              <InputGroupAddon>
-                <SearchIcon />
-              </InputGroupAddon>
-              <InputGroupInput
-                id="styleguide-search"
-                type="search"
-                placeholder="Try harbor or rally"
-              />
-            </InputGroup>
-          </Field>
           <Field data-invalid>
             <FieldLabel htmlFor="styleguide-year">Released after</FieldLabel>
             <Input
@@ -262,6 +239,7 @@ export default function StyleguidePage() {
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
+        <CatalogPages query={{ search: "portal", page: 2 }} hasNextPage />
       </Section>
 
       <Section title="Game and badges">
@@ -289,22 +267,9 @@ export default function StyleguidePage() {
             <Skeleton className="h-4 w-2/5" />
           </div>
           <RequestFailed />
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <SearchXIcon />
-              </EmptyMedia>
-              <EmptyTitle>No games match</EmptyTitle>
-              <EmptyDescription>
-                Check the spelling, or clear the search and genre.
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <Button variant="outline" size="lg">
-                Clear search and genre
-              </Button>
-            </EmptyContent>
-          </Empty>
+          <NoGamesFound>
+            <h3>No games found</h3>
+          </NoGamesFound>
           <GameNotFound>
             <h3>Game not found</h3>
           </GameNotFound>

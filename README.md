@@ -3,8 +3,10 @@
 Vesper, a video game catalog with data from [RAWG](https://rawg.io). The project
 name is temporary.
 
-The Catalog at `/games` shows the 21 most popular games with their cover, genre,
-year and rating. Each game has its own page, such as `/games/portal-2`, with its
+The Catalog at `/games` shows games with their cover, genre, year and rating, 21
+on a page, the most popular first. A visitor can search it by name. The search
+and the page number are in the address, such as `/games?search=portal&page=2`.
+Each game has its own page, such as `/games/portal-2`, with its
 description and facts. Only the server sends requests to RAWG, so the API key
 never reaches the browser. The server caches the data and refreshes it after 24
 hours. The site has a light and a dark theme.

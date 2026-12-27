@@ -119,19 +119,20 @@ depth comes from the art and from surface color.
 
 ## Components
 
-| Need              | Use                                                         |
-| ----------------- | ----------------------------------------------------------- |
-| Action            | `Button`, `size="lg"` for page actions                      |
-| Game              | `GameCard`; `GameGrid` for the catalog mosaic               |
-| Facts of a game   | `FactPanel`, which hides the facts that are missing         |
-| Cover             | `Cover`, with a neutral placeholder when there is no image  |
-| Search            | `Field` with `InputGroup`                                   |
-| Genre filter      | `ToggleGroup`, `size="lg"`, one value at a time             |
-| Platform or genre | `Badge`, `secondary` or `outline`                           |
-| Loading           | `Skeleton` in the shape of the content                      |
-| Request failed    | `RequestFailed`, a `destructive` `Alert` with "Try again"   |
-| Nothing found     | `Empty` with a button that clears the search and the filter |
-| Unknown game      | `GameNotFound`, an `Empty` with "Browse the catalog"        |
+| Need              | Use                                                                |
+| ----------------- | ------------------------------------------------------------------ |
+| Action            | `Button`, `size="lg"` for page actions                             |
+| Game              | `GameCard`; `GameGrid` for the catalog mosaic                      |
+| Facts of a game   | `FactPanel`, which hides the facts that are missing                |
+| Cover             | `Cover`, with a neutral placeholder when there is no image         |
+| Search            | `CatalogSearch`, a `Field` with `InputGroup` and a "Search" button |
+| Catalog pages     | `CatalogPages`, `outline` links to the pages that exist            |
+| Genre filter      | `ToggleGroup`, `size="lg"`, one value at a time                    |
+| Platform or genre | `Badge`, `secondary` or `outline`                                  |
+| Loading           | `Skeleton` in the shape of the content                             |
+| Request failed    | `RequestFailed`, a `destructive` `Alert` with "Try again"          |
+| Nothing found     | `NoGamesFound`, an `Empty` with "Clear search"                     |
+| Unknown game      | `GameNotFound`, an `Empty` with "Browse the catalog"               |
 
 Page-level controls are 44px high. The `sm` and `xs` sizes are for dense places
 only.

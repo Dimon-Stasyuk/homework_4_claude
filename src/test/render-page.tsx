@@ -17,8 +17,21 @@ export async function renderPage(page: ReactNode) {
 /** Renders only what a visitor sees before the data arrives. */
 export async function renderPageShell(page: ReactNode) {
   const stream = await renderToReadableStream(page);
-  const { value } = await stream.getReader().read();
-  const html = new TextDecoder().decode(value);
+  // The shell can take several chunks. Read them until the page waits for data.
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let html = "";
+  const collect = async () => {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) {
+        return;
+      }
+      html += decoder.decode(value, { stream: true });
+    }
+  };
+  void collect();
+  await new Promise((resolve) => setTimeout(resolve, 20));
   render(<div dangerouslySetInnerHTML={{ __html: html }} />);
   return stream;
 }
