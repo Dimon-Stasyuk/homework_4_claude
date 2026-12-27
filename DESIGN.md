@@ -108,7 +108,9 @@ restyle them before first use.
   columns and two rows. On phones the mosaic has two columns, and the first game
   spans both.
 - **Details:** the cover, then text beside a fact panel. A heavily blurred copy
-  of the same cover glows behind the page.
+  of the same cover glows behind the page, at 30% opacity at most: then
+  `foreground` text keeps 4.5:1 over any picture. Put `muted-foreground` text on
+  the fact panel, never on the glow.
 
 ## Shape and depth
 
@@ -121,6 +123,7 @@ depth comes from the art and from surface color.
 | ----------------- | ----------------------------------------------------------- |
 | Action            | `Button`, `size="lg"` for page actions                      |
 | Game              | `GameCard`; `GameGrid` for the catalog mosaic               |
+| Facts of a game   | `FactPanel`, which hides the facts that are missing         |
 | Cover             | `Cover`, with a neutral placeholder when there is no image  |
 | Search            | `Field` with `InputGroup`                                   |
 | Genre filter      | `ToggleGroup`, `size="lg"`, one value at a time             |
@@ -128,6 +131,7 @@ depth comes from the art and from surface color.
 | Loading           | `Skeleton` in the shape of the content                      |
 | Request failed    | `RequestFailed`, a `destructive` `Alert` with "Try again"   |
 | Nothing found     | `Empty` with a button that clears the search and the filter |
+| Unknown game      | `GameNotFound`, an `Empty` with "Browse the catalog"        |
 
 Page-level controls are 44px high. The `sm` and `xs` sizes are for dense places
 only.
@@ -155,6 +159,6 @@ button after what it does: "See details", "Browse the catalog".
 
 ## Known gaps
 
-- The home and details pages are not built yet.
-- Contrast over real cover art is not measured yet. Check it once the pages show
-  real images.
+- The home page is not built yet.
+- Contrast over the cover of the home page is not measured yet. Check it once the
+  page is built.

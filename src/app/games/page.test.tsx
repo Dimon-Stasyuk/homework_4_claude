@@ -1,5 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
-import { renderToReadableStream } from "react-dom/server.edge";
+import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   FAKE_KEY,
@@ -8,6 +7,7 @@ import {
   rawgList,
   resetRawg,
 } from "@/test/fake-rawg";
+import { renderPage, renderPageShell } from "@/test/render-page";
 import CatalogPage from "./page";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
@@ -20,17 +20,7 @@ beforeEach(() => {
 
 afterEach(resetRawg);
 
-/** Renders the page on the server, waits for the data and returns the HTML. */
-async function loadCatalog() {
-  // The size limit keeps React from moving a long list into a hidden element.
-  const stream = await renderToReadableStream(<CatalogPage />, {
-    progressiveChunkSize: Infinity,
-  });
-  await stream.allReady;
-  const html = await new Response(stream).text();
-  render(<div dangerouslySetInnerHTML={{ __html: html }} />);
-  return html;
-}
+const loadCatalog = () => renderPage(<CatalogPage />);
 
 test("shows the games in the order of RAWG, each with its facts and link", async () => {
   fakeRawg(async () =>
@@ -88,10 +78,7 @@ test("shows a skeleton while the games load", async () => {
   let answer: (response: Response) => void = () => {};
   fakeRawg(() => new Promise((resolve) => (answer = resolve)));
 
-  const stream = await renderToReadableStream(<CatalogPage />);
-  const reader = stream.getReader();
-  const shell = new TextDecoder().decode((await reader.read()).value);
-  render(<div dangerouslySetInnerHTML={{ __html: shell }} />);
+  const stream = await renderPageShell(<CatalogPage />);
 
   expect(screen.getByRole("status")).toHaveTextContent("Loading games");
   expect(screen.queryByRole("listitem")).toBeNull();
