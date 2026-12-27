@@ -2,6 +2,8 @@ import { SearchIcon, SearchXIcon } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { GameCard } from "@/components/game-card";
+import { FactPanel } from "@/components/game-details";
+import { GameNotFound } from "@/components/game-not-found";
 import { RequestFailed } from "@/components/request-failed";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -72,6 +74,18 @@ const SAMPLE_GAME = {
   genre: "Shooter",
   year: "2011",
   rating: 4.6,
+};
+
+const SAMPLE_FACTS = {
+  genres: ["Shooter", "Puzzle"],
+  platforms: ["PC", "Xbox 360"],
+  released: "2011-04-18",
+  rating: 4.6,
+  metacritic: 95,
+  developers: ["Valve Software"],
+  publishers: ["Electronic Arts", "Valve"],
+  ageRating: "Everyone 10+",
+  website: "http://www.thinkwithportals.com/",
 };
 
 const RULES = [
@@ -262,6 +276,7 @@ export default function StyleguidePage() {
               <Badge variant="outline">PlayStation 5</Badge>
               <Badge>New</Badge>
             </div>
+            <FactPanel game={SAMPLE_FACTS} />
           </div>
         </div>
       </Section>
@@ -290,6 +305,9 @@ export default function StyleguidePage() {
               </Button>
             </EmptyContent>
           </Empty>
+          <GameNotFound>
+            <h3>Game not found</h3>
+          </GameNotFound>
         </div>
       </Section>
 

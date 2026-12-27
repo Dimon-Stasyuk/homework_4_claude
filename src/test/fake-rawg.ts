@@ -29,6 +29,28 @@ export function rawgList(games: unknown[]) {
   });
 }
 
+/** One game as RAWG returns it by slug, cut down to a few fields. */
+export function rawgGameDetails(overrides: Record<string, unknown> = {}) {
+  return {
+    ...rawgGame(),
+    description:
+      "<p>You play as Chell, a test subject.</p>\n<p>The game is often praised.</p>",
+    metacritic: 95,
+    website: "http://www.thinkwithportals.com/",
+    platforms: [
+      { platform: { name: "PC", slug: "pc" } },
+      { platform: { name: "Xbox 360", slug: "xbox360" } },
+    ],
+    developers: [{ name: "Valve Software", slug: "valve-software" }],
+    publishers: [
+      { name: "Electronic Arts", slug: "electronic-arts" },
+      { name: "Valve", slug: "valve" },
+    ],
+    esrb_rating: { name: "Everyone 10+", slug: "everyone-10-plus" },
+    ...overrides,
+  };
+}
+
 /** Sets the fake key and replaces `fetch`. Undo it with `resetRawg`. */
 export function fakeRawg(respond: typeof fetch) {
   vi.stubEnv("RAWG_API_KEY", FAKE_KEY);

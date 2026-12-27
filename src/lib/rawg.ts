@@ -1,10 +1,15 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import { cache } from "react";
+import { htmlToParagraphs } from "./html-to-paragraphs";
 
 const API_URL = "https://api.rawg.io/api";
 const TIMEOUT_MS = 8_000;
 /** The mosaic in GameGrid is built for this number of games. */
 export const CATALOG_PAGE_SIZE = 21;
+
+/** Keeps a slug from an address, such as "..", from changing the RAWG path. */
+const SLUG = /^[\w-]+$/;
 
 /** Covers from any other place would make next/image throw. See next.config.ts. */
 const COVER_URL_PREFIX = "https://media.rawg.io/media/";
@@ -21,6 +26,33 @@ export type GameSummary = {
 
 export type CatalogResult = { ok: true; games: GameSummary[] } | { ok: false };
 
+/** What the details page shows. A fact that RAWG does not have is null or empty. */
+export type GameDetails = {
+  name: string;
+  cover: string | null;
+  /** Plain text. A paragraph can contain line breaks. */
+  description: string[];
+  genres: string[];
+  platforms: string[];
+  /** An ISO date, such as "2011-04-18". */
+  released: string | null;
+  rating: number | null;
+  metacritic: number | null;
+  developers: string[];
+  publishers: string[];
+  ageRating: string | null;
+  website: string | null;
+};
+
+export type GameResult =
+  | { status: "found"; game: GameDetails }
+  /** RAWG renamed the slug. The game is at the new one. */
+  | { status: "moved"; slug: string }
+  | { status: "not-found" }
+  | { status: "failed" };
+
+type Named = { name: string };
+
 type RawgGame = {
   slug: string;
   name: string;
@@ -28,7 +60,17 @@ type RawgGame = {
   background_image?: string | null;
   rating?: number | null;
   ratings_count?: number | null;
-  genres?: { name: string }[] | null;
+  genres?: Named[] | null;
+};
+
+type RawgGameDetails = RawgGame & {
+  description?: string | null;
+  metacritic?: number | null;
+  website?: string | null;
+  platforms?: { platform: Named }[] | null;
+  developers?: Named[] | null;
+  publishers?: Named[] | null;
+  esrb_rating?: Named | null;
 };
 
 /** Gets the 21 most popular games of the Catalog. */
@@ -41,6 +83,22 @@ export async function searchCatalog(): Promise<CatalogResult> {
   }
 }
 
+/**
+ * Gets one game by its slug. The title and the body of a page both call this:
+ * `cache` makes them share one request, also when it fails.
+ */
+export const getGame = cache(async (slug: string): Promise<GameResult> => {
+  if (!SLUG.test(slug)) {
+    return { status: "not-found" };
+  }
+  try {
+    return await fetchGame(slug);
+  } catch {
+    // The cause is already in the log.
+    return { status: "failed" };
+  }
+});
+
 // Failures are thrown, not returned: Next.js does not cache a function that
 // throws, so a failure cannot replace good data or stay for 24 hours.
 async function fetchPopularGames(): Promise<GameSummary[]> {
@@ -51,6 +109,34 @@ async function fetchPopularGames(): Promise<GameSummary[]> {
     ordering: "-added",
     page_size: String(CATALOG_PAGE_SIZE),
   });
+}
+
+async function fetchGame(slug: string): Promise<GameResult> {
+  "use cache: remote";
+
+  const { path, status, body } = await request(`/games/${slug}`);
+  if (status === 404) {
+    // Gone after one hour. The "hours" profile could serve it for a day.
+    // Next.js requires `expire` to be longer than `revalidate`.
+    cacheLife({ stale: 300, revalidate: 3599, expire: 3600 });
+    return { status: "not-found" };
+  }
+  cacheLife("days");
+
+  const game = body as
+    (Partial<RawgGameDetails> & { redirect?: boolean }) | null;
+  if (
+    game?.redirect &&
+    game.slug &&
+    game.slug !== slug &&
+    SLUG.test(game.slug)
+  ) {
+    return { status: "moved", slug: game.slug };
+  }
+  if (!game?.name) {
+    throw failure(`invalid response, status ${status}, path ${path}`);
+  }
+  return { status: "found", game: toGameDetails(game as RawgGameDetails) };
 }
 
 async function requestGames(
@@ -65,10 +151,13 @@ async function requestGames(
 }
 
 /**
- * Sends one request to RAWG. The URL contains the key, so neither the URL nor
- * an error from `fetch` may leave this function.
+ * Sends one request to RAWG. Returns a 404 without a body, because it can be an
+ * expected answer, and throws for every other bad status.
+ *
+ * The URL contains the key, so neither the URL nor an error from `fetch` may
+ * leave this function.
  */
-async function request(endpoint: string, params: Record<string, string>) {
+async function request(endpoint: string, params: Record<string, string> = {}) {
   const key = process.env.RAWG_API_KEY;
   if (!key) {
     throw failure("RAWG_API_KEY is not set");
@@ -87,6 +176,9 @@ async function request(endpoint: string, params: Record<string, string>) {
     status = response.status;
     if (response.ok) {
       return { path, status, body: (await response.json()) as unknown };
+    }
+    if (status === 404) {
+      return { path, status, body: null };
     }
   } catch (error) {
     if (controller.signal.aborted) {
@@ -113,13 +205,48 @@ function failure(reason: string) {
 }
 
 function toGameSummary(game: RawgGame): GameSummary {
-  const cover = game.background_image;
   return {
     slug: game.slug,
     name: game.name,
-    cover: cover?.startsWith(COVER_URL_PREFIX) ? cover : null,
+    cover: toCover(game),
     genre: game.genres?.[0]?.name ?? null,
     year: game.released?.slice(0, 4) ?? null,
-    rating: game.ratings_count && game.rating ? game.rating : null,
+    rating: toRating(game),
   };
+}
+
+function toGameDetails(game: RawgGameDetails): GameDetails {
+  return {
+    name: game.name,
+    cover: toCover(game),
+    description: htmlToParagraphs(game.description ?? ""),
+    genres: toNames(game.genres),
+    platforms: toNames(game.platforms?.map(({ platform }) => platform)),
+    released: game.released ?? null,
+    rating: toRating(game),
+    metacritic: game.metacritic ?? null,
+    developers: toNames(game.developers),
+    publishers: toNames(game.publishers),
+    ageRating: game.esrb_rating?.name ?? null,
+    website: toWebsite(game.website),
+  };
+}
+
+function toCover({ background_image: cover }: RawgGame) {
+  return cover?.startsWith(COVER_URL_PREFIX) ? cover : null;
+}
+
+function toRating({ rating, ratings_count }: RawgGame) {
+  return ratings_count && rating ? rating : null;
+}
+
+/** Lets through only web links: a link such as `javascript:` would run code. */
+function toWebsite(website: string | null | undefined) {
+  return website && /^https?:\/\//i.test(website) && URL.canParse(website)
+    ? website
+    : null;
+}
+
+function toNames(items: Named[] | null | undefined) {
+  return (items ?? []).map(({ name }) => name);
 }

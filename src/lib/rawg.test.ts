@@ -3,10 +3,11 @@ import {
   FAKE_KEY,
   fakeRawg,
   rawgGame,
+  rawgGameDetails,
   rawgList,
   resetRawg,
 } from "@/test/fake-rawg";
-import { searchCatalog } from "./rawg";
+import { getGame, searchCatalog } from "./rawg";
 
 let log: ReturnType<typeof vi.spyOn>;
 
@@ -126,4 +127,157 @@ test("names the variable when the key is missing, and sends nothing", async () =
   expect(log.mock.calls).toEqual([
     ["RAWG request failed: RAWG_API_KEY is not set"],
   ]);
+});
+
+test("asks RAWG for one game and returns its facts, and nothing with the key", async () => {
+  const fetchMock = fakeRawg(async () => Response.json(rawgGameDetails()));
+
+  const result = await getGame("portal-2");
+
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(String(fetchMock.mock.calls[0][0])).toBe(
+    `https://api.rawg.io/api/games/portal-2?key=${FAKE_KEY}`,
+  );
+  expect(result).toEqual({
+    status: "found",
+    game: {
+      name: "Portal 2",
+      cover: "https://media.rawg.io/media/games/328/portal-2.jpg",
+      description: [
+        "You play as Chell, a test subject.",
+        "The game is often praised.",
+      ],
+      genres: ["Shooter", "Puzzle"],
+      platforms: ["PC", "Xbox 360"],
+      released: "2011-04-18",
+      rating: 4.58,
+      metacritic: 95,
+      developers: ["Valve Software"],
+      publishers: ["Electronic Arts", "Valve"],
+      ageRating: "Everyone 10+",
+      website: "http://www.thinkwithportals.com/",
+    },
+  });
+  expect(JSON.stringify(result)).not.toContain(FAKE_KEY);
+});
+
+test.each([
+  ["cover", { background_image: "https://example.com/portal-2.jpg" }, null],
+  ["description", { description: null }, []],
+  ["description", { description: "<p></p>" }, []],
+  ["genres", { genres: null }, []],
+  ["platforms", { platforms: null }, []],
+  ["platforms", { platforms: [] }, []],
+  ["released", { released: null }, null],
+  ["rating", { rating: 0, ratings_count: 1 }, null],
+  ["metacritic", { metacritic: null }, null],
+  ["developers", { developers: [] }, []],
+  ["publishers", { publishers: null }, []],
+  ["ageRating", { esrb_rating: null }, null],
+  ["website", { website: "" }, null],
+  ["website", { website: "javascript:alert(1)" }, null],
+  ["website", { website: "not a url" }, null],
+])("returns a game without %s for %o", async (fact, fields, nothing) => {
+  fakeRawg(async () => Response.json(rawgGameDetails(fields)));
+
+  expect(await getGame("portal-2")).toMatchObject({
+    status: "found",
+    game: { name: "Portal 2", [fact]: nothing },
+  });
+});
+
+test.each([
+  ["line breaks", "<p>One.<br />\nTwo.<br/>Three.</p>", ["One.\nTwo.\nThree."]],
+  [
+    "headings and lists",
+    '<h3 class="a">Setting</h3>\r\n<ul><li>First</li><li>Second</li></ul>',
+    ["Setting", "First", "Second"],
+  ],
+  [
+    "inline tags",
+    'A <b>bold</b> <a href="https://a.example/?a=1">link</a>',
+    ["A bold link"],
+  ],
+  [
+    "scripts, styles and comments",
+    "<p>Safe<script>alert(1)</script><style>p{}</style><!-- <p>x</p> --></p>",
+    ["Safe"],
+  ],
+  [
+    "entities",
+    "<p>Chell&#39;s &quot;gun&quot; &amp; 5 &lt; 6&nbsp;&#x2014; &amp;lt; &nope; &#99999999;</p>",
+    ['Chell\'s "gun" & 5 < 6 \u2014 &lt; &nope; &#99999999;'],
+  ],
+  ["text without tags", "One.\n\nTwo, 5 < 6.", ["One.", "Two, 5 < 6."]],
+])("turns %s in the description into text", async (_, description, text) => {
+  fakeRawg(async () => Response.json(rawgGameDetails({ description })));
+
+  expect(await getGame("portal-2")).toMatchObject({
+    game: { description: text },
+  });
+});
+
+test("reports a game that RAWG does not know, without a log entry", async () => {
+  fakeRawg(async () =>
+    Response.json({ detail: "Not found." }, { status: 404 }),
+  );
+
+  expect(await getGame("no-such-game")).toEqual({ status: "not-found" });
+  expect(log).not.toHaveBeenCalled();
+});
+
+test("reports the new slug when RAWG answers an old one", async () => {
+  fakeRawg(async () =>
+    Response.json({ redirect: true, slug: "grand-theft-auto-v" }),
+  );
+
+  expect(await getGame("gta-v")).toEqual({
+    status: "moved",
+    slug: "grand-theft-auto-v",
+  });
+});
+
+test.each(["..", ".", "", "a/b", "a%2Fb", "portal-2?page=2", "портал"])(
+  "sends nothing for %o, which cannot be a slug",
+  async (slug) => {
+    const fetchMock = fakeRawg(async () => Response.json(rawgGameDetails()));
+
+    expect(await getGame(slug)).toEqual({ status: "not-found" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  },
+);
+
+test.each([
+  [
+    "a bad status",
+    async () => new Response("Bad gateway", { status: 502 }),
+    "RAWG request failed: bad status, status 502, path /api/games/portal-2",
+  ],
+  [
+    "a network failure",
+    async (input: unknown) => {
+      throw new TypeError(`fetch failed: ${input}`);
+    },
+    "RAWG request failed: network error, path /api/games/portal-2",
+  ],
+  [
+    "a body without a game",
+    async () => Response.json({ detail: "Something else" }),
+    "RAWG request failed: invalid response, status 200, path /api/games/portal-2",
+  ],
+  [
+    "a redirect to something that is not a slug",
+    async () => Response.json({ redirect: true, slug: "//example.com" }),
+    "RAWG request failed: invalid response, status 200, path /api/games/portal-2",
+  ],
+  [
+    "a redirect to the same slug",
+    async () => Response.json({ redirect: true, slug: "portal-2" }),
+    "RAWG request failed: invalid response, status 200, path /api/games/portal-2",
+  ],
+])("reports %s for one game", async (_, respond, message) => {
+  fakeRawg(respond);
+
+  expect(await getGame("portal-2")).toEqual({ status: "failed" });
+  expect(log.mock.calls).toEqual([[message]]);
 });
