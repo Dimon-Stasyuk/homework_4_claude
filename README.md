@@ -1,6 +1,12 @@
 # homework-4-claude
 
-Vesper, a video game catalog with data from RAWG. The project name is temporary.
+Vesper, a video game catalog with data from [RAWG](https://rawg.io). The project
+name is temporary.
+
+The Catalog at `/games` shows the 21 most popular games with their cover, genre,
+year and rating. Only the server sends requests to RAWG, so the API key never
+reaches the browser. The server caches the data and refreshes it after 24 hours.
+The site has a light and a dark theme.
 
 ## Stack
 
@@ -40,6 +46,32 @@ Vesper, a video game catalog with data from RAWG. The project name is temporary.
 | Variable       | Description                     |
 | -------------- | ------------------------------- |
 | `RAWG_API_KEY` | RAWG API key. Server-side only. |
+
+## Deployment
+
+The app runs on [Vercel](https://vercel.com). You need a Vercel account with
+access to the GitHub repository, and a [RAWG API key](https://rawg.io/apidocs).
+
+1. Push the code to the `main` branch on GitHub.
+2. Open <https://vercel.com/new> and import the repository.
+3. Keep the detected **Next.js** preset and the default build settings.
+4. Open **Environment Variables** and add `RAWG_API_KEY` with your key as the
+   value.
+5. Select the **Production** and **Preview** environments for the variable.
+6. Select **Deploy** and wait until the build is ready.
+7. Open `/games` at the production address. It must show games with covers.
+
+After that, Vercel deploys every push to `main` to production and every push to
+another branch to a preview. Previews use the same RAWG request limit.
+
+If you add or change the key later, redeploy the project: existing deployments
+keep the old value.
+
+If the Catalog shows "We couldn't load the games", look for `RAWG request failed`
+in the runtime logs of the project. The message names the cause and never
+contains the key.
+
+Never put the key in the repository, an issue or a chat.
 
 ## Scripts
 
