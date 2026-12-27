@@ -6,8 +6,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-tenor-sans);
+  --font-sans: var(--font-figtree);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,31 +48,36 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Vesper theme. The interface stays nearly colorless so that cover art sets the mood.
+ * Keep text pairs at 4.5:1 or more, and input and ring at 3:1 or more.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  color-scheme: light;
+  --background: #dfe8e4;
+  --foreground: #10211f;
+  --card: #eef4f1;
+  --card-foreground: #10211f;
+  --popover: #f6faf8;
+  --popover-foreground: #10211f;
+  --primary: #17403d;
+  --primary-foreground: #f1f7f4;
+  --secondary: #c7d6d0;
+  --secondary-foreground: #10211f;
+  --muted: #d2dfda;
+  --muted-foreground: #3b5049;
+  --accent: #7a3b22;
+  --accent-foreground: #fff3ec;
+  --destructive: #a1240f;
+  --border: #b5c7c0;
+  --input: #5a756e;
+  --ring: #7a3b22;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.25rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -84,24 +89,25 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  color-scheme: dark;
+  --background: #0f1c1e;
+  --foreground: #e8efea;
+  --card: #172a2c;
+  --card-foreground: #e8efea;
+  --popover: #1d3335;
+  --popover-foreground: #e8efea;
+  --primary: #d5e8dc;
+  --primary-foreground: #10201f;
+  --secondary: #223a3c;
+  --secondary-foreground: #e8efea;
+  --muted: #1b3032;
+  --muted-foreground: #a3b8b3;
+  --accent: #e9b8a0;
+  --accent-foreground: #2a1710;
+  --destructive: #ff9c8a;
+  --border: #2b4446;
+  --input: #6b8a87;
+  --ring: #f3c9b4;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -126,5 +132,16 @@
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+  /* A solid ring with a halo in the page color stays visible on top of cover art. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--background);
   }
 }
