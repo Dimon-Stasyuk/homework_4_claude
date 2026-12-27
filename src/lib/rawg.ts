@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { cache } from "react";
+import type { CatalogQuery } from "./catalog-query";
 import { htmlToParagraphs } from "./html-to-paragraphs";
 
 const API_URL = "https://api.rawg.io/api";
@@ -24,7 +25,9 @@ export type GameSummary = {
   rating: number | null;
 };
 
-export type CatalogResult = { ok: true; games: GameSummary[] } | { ok: false };
+export type CatalogPage = { games: GameSummary[]; hasNextPage: boolean };
+
+export type CatalogResult = ({ ok: true } & CatalogPage) | { ok: false };
 
 /** What the details page shows. A fact that RAWG does not have is null or empty. */
 export type GameDetails = {
@@ -73,10 +76,16 @@ type RawgGameDetails = RawgGame & {
   esrb_rating?: Named | null;
 };
 
-/** Gets the 21 most popular games of the Catalog. */
-export async function searchCatalog(): Promise<CatalogResult> {
+/**
+ * Gets one page of the Catalog, 21 games at most. Without a search, the most
+ * popular games come first. A page past the end has no games.
+ */
+export async function searchCatalog({
+  search,
+  page,
+}: CatalogQuery): Promise<CatalogResult> {
   try {
-    return { ok: true, games: await fetchPopularGames() };
+    return { ok: true, ...(await fetchCatalogPage(search, page)) };
   } catch {
     // The cause is already in the log.
     return { ok: false };
@@ -101,14 +110,33 @@ export const getGame = cache(async (slug: string): Promise<GameResult> => {
 
 // Failures are thrown, not returned: Next.js does not cache a function that
 // throws, so a failure cannot replace good data or stay for 24 hours.
-async function fetchPopularGames(): Promise<GameSummary[]> {
+async function fetchCatalogPage(
+  search: string,
+  page: number,
+): Promise<CatalogPage> {
   "use cache: remote";
   cacheLife("days");
 
-  return requestGames({
-    ordering: "-added",
+  const { path, status, body } = await request("/games", {
+    // Any `ordering` would replace RAWG's own order, which puts the best match first.
+    ...(search ? { search } : { ordering: "-added" }),
+    ...(page > 1 ? { page: String(page) } : {}),
     page_size: String(CATALOG_PAGE_SIZE),
   });
+  // RAWG answers a page past the end with status 404 and "Invalid page.", also
+  // when the search finds nothing. The first page always exists.
+  if (status === 404 && page > 1) {
+    return { games: [], hasNextPage: false };
+  }
+  const list = body as { results?: RawgGame[]; next?: string | null } | null;
+  if (!Array.isArray(list?.results)) {
+    throw failure(`invalid response, status ${status}, path ${path}`);
+  }
+  // The `next` link contains the key, so only its presence may leave this function.
+  return {
+    games: list.results.map(toGameSummary),
+    hasNextPage: Boolean(list.next),
+  };
 }
 
 async function fetchGame(slug: string): Promise<GameResult> {
@@ -137,17 +165,6 @@ async function fetchGame(slug: string): Promise<GameResult> {
     throw failure(`invalid response, status ${status}, path ${path}`);
   }
   return { status: "found", game: toGameDetails(game as RawgGameDetails) };
-}
-
-async function requestGames(
-  params: Record<string, string>,
-): Promise<GameSummary[]> {
-  const { path, status, body } = await request("/games", params);
-  const results = (body as { results?: RawgGame[] } | null)?.results;
-  if (!Array.isArray(results)) {
-    throw failure(`invalid response, status ${status}, path ${path}`);
-  }
-  return results.map(toGameSummary);
 }
 
 /**

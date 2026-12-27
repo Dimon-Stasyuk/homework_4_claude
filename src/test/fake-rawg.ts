@@ -20,13 +20,22 @@ export function rawgGame(overrides: Record<string, unknown> = {}) {
 }
 
 /** A list response. Like the real one, its `next` link contains the key. */
-export function rawgList(games: unknown[]) {
+export function rawgList(
+  games: unknown[],
+  overrides: Record<string, unknown> = {},
+) {
   return Response.json({
     count: 1000,
     next: `https://api.rawg.io/api/games?key=${FAKE_KEY}&page=2`,
     previous: null,
     results: games,
+    ...overrides,
   });
+}
+
+/** The answer of RAWG to a page past the end. */
+export function rawgInvalidPage() {
+  return Response.json({ detail: "Invalid page." }, { status: 404 });
 }
 
 /** One game as RAWG returns it by slug, cut down to a few fields. */

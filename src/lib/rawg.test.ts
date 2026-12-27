@@ -4,6 +4,7 @@ import {
   fakeRawg,
   rawgGame,
   rawgGameDetails,
+  rawgInvalidPage,
   rawgList,
   resetRawg,
 } from "@/test/fake-rawg";
@@ -20,7 +21,7 @@ afterEach(resetRawg);
 test("asks RAWG for the 21 most popular games", async () => {
   const fetchMock = fakeRawg(async () => rawgList([rawgGame()]));
 
-  await searchCatalog();
+  await searchCatalog({ search: "", page: 1 });
 
   expect(fetchMock).toHaveBeenCalledTimes(1);
   const url = new URL(String(fetchMock.mock.calls[0][0]));
@@ -32,13 +33,57 @@ test("asks RAWG for the 21 most popular games", async () => {
   });
 });
 
+test("searches by name in the order of RAWG", async () => {
+  const fetchMock = fakeRawg(async () => rawgList([rawgGame()]));
+
+  await searchCatalog({ search: "portal & co", page: 3 });
+
+  const url = new URL(String(fetchMock.mock.calls[0][0]));
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    key: FAKE_KEY,
+    search: "portal & co",
+    page: "3",
+    page_size: "21",
+  });
+});
+
+test("reports that the last page has no next page", async () => {
+  fakeRawg(async () => rawgList([rawgGame()], { next: null }));
+
+  expect(await searchCatalog({ search: "portal", page: 2 })).toMatchObject({
+    ok: true,
+    hasNextPage: false,
+  });
+});
+
+test("returns no games for a page past the end, without a log entry", async () => {
+  fakeRawg(async () => rawgInvalidPage());
+
+  expect(await searchCatalog({ search: "portal", page: 99 })).toEqual({
+    ok: true,
+    games: [],
+    hasNextPage: false,
+  });
+  expect(log).not.toHaveBeenCalled();
+});
+
+test("reports a 404 for the first page as a failure", async () => {
+  fakeRawg(async () => new Response(null, { status: 404 }));
+
+  expect(await searchCatalog({ search: "", page: 1 })).toEqual({ ok: false });
+  expect(log.mock.calls).toEqual([
+    ["RAWG request failed: invalid response, status 404, path /api/games"],
+  ]);
+});
+
 test("returns the facts for a card, and nothing with the key", async () => {
   fakeRawg(async () => rawgList([rawgGame()]));
 
-  const result = await searchCatalog();
+  const result = await searchCatalog({ search: "", page: 1 });
 
   expect(result).toEqual({
     ok: true,
+    hasNextPage: true,
     games: [
       {
         slug: "portal-2",
@@ -63,7 +108,9 @@ test.each([
 ])("returns no %s for %o", async (fact, fields) => {
   fakeRawg(async () => rawgList([rawgGame(fields)]));
 
-  expect(await searchCatalog()).toMatchObject({ games: [{ [fact]: null }] });
+  expect(await searchCatalog({ search: "", page: 1 })).toMatchObject({
+    games: [{ [fact]: null }],
+  });
 });
 
 test.each([
@@ -92,7 +139,7 @@ test.each([
 ])("reports %s and logs only safe facts", async (_, respond, message) => {
   fakeRawg(respond);
 
-  expect(await searchCatalog()).toEqual({ ok: false });
+  expect(await searchCatalog({ search: "", page: 1 })).toEqual({ ok: false });
   expect(log.mock.calls).toEqual([[message]]);
 });
 
@@ -106,7 +153,7 @@ test("gives up after 8 seconds", async () => {
       }),
   );
   const settled = vi.fn();
-  const result = searchCatalog().finally(settled);
+  const result = searchCatalog({ search: "", page: 1 }).finally(settled);
 
   await vi.advanceTimersByTimeAsync(7_999);
   expect(settled).not.toHaveBeenCalled();
@@ -122,7 +169,7 @@ test("names the variable when the key is missing, and sends nothing", async () =
   const fetchMock = fakeRawg(async () => rawgList([]));
   vi.stubEnv("RAWG_API_KEY", "");
 
-  expect(await searchCatalog()).toEqual({ ok: false });
+  expect(await searchCatalog({ search: "", page: 1 })).toEqual({ ok: false });
   expect(fetchMock).not.toHaveBeenCalled();
   expect(log.mock.calls).toEqual([
     ["RAWG request failed: RAWG_API_KEY is not set"],
