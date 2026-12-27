@@ -145,6 +145,9 @@ Focus is a solid 3px `ring` outline from `globals.css`. Components from the
 shadcn CLI bring `outline-none` and a half-transparent ring: remove both after
 you add one.
 
+After a navigation that removes the focused link, `NavigationFocus` moves the
+focus to the page content. The content is not a control, so it has no ring.
+
 ## Do and don't
 
 - **Do** put the title under the cover. **Don't** set text on bare art: its
