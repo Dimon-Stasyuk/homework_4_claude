@@ -12,6 +12,16 @@ Before you build or change UI, read `DESIGN.md`. Use its tokens and components, 
 - Put the ticket number in every commit for that ticket, in the format `(#N)`.
 - Do not write `Closes #N`, `Fixes #N` or any other GitHub closing keyword in commits or PRs: GitHub would close the issue automatically, before my review.
 
+## Feature workflow
+
+When you finish a feature, do these steps in order. This is my standing request to commit, so do not ask again before steps 1 and 3.
+
+1. When the checks pass, commit the feature on its own branch, not on `main`.
+2. Run review agents on that commit with the `mattpocock-skills:code-review` skill.
+3. If the review leads to fixes, run the checks again and put the fixes in a second commit. Do not amend the first one.
+4. Report the result and wait for my review.
+5. After I say that my review has passed, offer to open a PR. Do not push or open a PR before I agree.
+
 ## Agent skills
 
 ### Issue tracker
