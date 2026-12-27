@@ -1,15 +1,56 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { startTransition, useOptimistic } from "react";
+import {
+  startTransition,
+  use,
+  useEffect,
+  useOptimistic,
+  useState,
+} from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { catalogHref, type CatalogQuery } from "@/lib/catalog-query";
-import type { Genre } from "@/lib/rawg";
+import type { Genre, GenresResult } from "@/lib/rawg";
 
 // A toggle needs a value that is not empty. The address is trimmed, so a genre
 // in it can never be equal to this one.
 const ALL_GENRES = " ";
+
+/**
+ * Loads the genres for the filter, or shows a message when they fail.
+ *
+ * Every navigation passes a new promise. Waiting for it would also hold back
+ * the games, so the genres on the page stay until the new ones are ready.
+ */
+export function GenreFilterLoader({
+  genres,
+  query,
+}: {
+  genres: Promise<GenresResult>;
+  query: CatalogQuery;
+}) {
+  const [shown, setShown] = useState(genres);
+  const result = use(shown);
+
+  useEffect(() => {
+    let isCurrent = true;
+    void genres.then(({ ok }) => {
+      if (isCurrent && ok) {
+        startTransition(() => setShown(genres));
+      }
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [genres]);
+
+  return result.ok ? (
+    <GenreFilter genres={result.genres} query={query} />
+  ) : (
+    <GenresFailed />
+  );
+}
 
 /** The genre filter of the Catalog. A genre applies on click. */
 export function GenreFilter({

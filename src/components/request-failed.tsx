@@ -6,7 +6,7 @@ import { useTransition } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
-/** The message for every failed RAWG request. "Try again" loads the page data again. */
+/** The message when games fail to load. "Try again" loads the page data again. */
 export function RequestFailed() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();

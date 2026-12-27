@@ -1,6 +1,8 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { startTransition, Suspense } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
-import { GenreFilter } from "./genre-filter";
+import type { GenresResult } from "@/lib/rawg";
+import { GenreFilter, GenreFilterLoader } from "./genre-filter";
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -84,4 +86,56 @@ test("moves between the genres with the arrow keys", async () => {
   fireEvent.keyDown(all, { key: "ArrowRight" });
 
   await vi.waitFor(() => expect(action).toHaveFocus());
+});
+
+/** Renders the loader like a navigation does: in a transition. */
+async function navigate(
+  rerender: (ui: React.ReactNode) => void,
+  genres: Promise<GenresResult>,
+  genre: string,
+) {
+  await act(async () =>
+    startTransition(() =>
+      rerender(
+        <Suspense fallback="Loading">
+          <GenreFilterLoader
+            genres={genres}
+            query={{ search: "", genre, page: 1 }}
+          />
+        </Suspense>,
+      ),
+    ),
+  );
+}
+
+const LOADED = Promise.resolve<GenresResult>({ ok: true, genres: GENRES });
+const FAILED = Promise.resolve<GenresResult>({ ok: false });
+const NEVER = new Promise<GenresResult>(() => {});
+
+test("follows the address without waiting for the genres to load again", async () => {
+  const { rerender } = render(null);
+  await navigate(rerender, LOADED, "");
+
+  await navigate(rerender, NEVER, "action");
+
+  expect(selected()).toEqual(["Action"]);
+});
+
+test("keeps the genres when they fail to load again", async () => {
+  const { rerender } = render(null);
+  await navigate(rerender, LOADED, "");
+
+  await navigate(rerender, FAILED, "action");
+
+  expect(selected()).toEqual(["Action"]);
+});
+
+test("shows the filter when the genres load after a failure", async () => {
+  const { rerender } = render(null);
+  await navigate(rerender, FAILED, "");
+  expect(screen.getByText(/We couldn't load the genres/)).toBeInTheDocument();
+
+  await navigate(rerender, LOADED, "action");
+
+  expect(selected()).toEqual(["Action"]);
 });

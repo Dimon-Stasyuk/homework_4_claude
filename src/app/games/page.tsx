@@ -4,9 +4,8 @@ import { CatalogPages } from "@/components/catalog-pages";
 import { CatalogSearch } from "@/components/catalog-search";
 import { GameGrid, GameGridSkeleton } from "@/components/game-grid";
 import {
-  GenreFilter,
+  GenreFilterLoader,
   GenreFilterSkeleton,
-  GenresFailed,
 } from "@/components/genre-filter";
 import { NoGamesFound } from "@/components/no-games-found";
 import { RequestFailed } from "@/components/request-failed";
@@ -52,13 +51,8 @@ async function SearchFromAddress({ query }: { query: Promise<CatalogQuery> }) {
 async function GenresFromAddress({ query }: { query: Promise<CatalogQuery> }) {
   // The address comes first: without it, the build would ask RAWG for the genres.
   const current = await query;
-  const result = await getGenres();
 
-  return result.ok ? (
-    <GenreFilter genres={result.genres} query={current} />
-  ) : (
-    <GenresFailed />
-  );
+  return <GenreFilterLoader genres={getGenres()} query={current} />;
 }
 
 async function ResultsFromAddress({ query }: { query: Promise<CatalogQuery> }) {
