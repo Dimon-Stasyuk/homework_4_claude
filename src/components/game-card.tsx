@@ -4,10 +4,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { GameSummary } from "@/lib/rawg";
 import { Cover, type CoverProps } from "./cover";
 
+type GameCardProps = {
+  game: GameSummary;
+  /** One level below the heading that the card stands under. */
+  heading: "h2" | "h3";
+} & Omit<CoverProps, "src">;
+
 export function GameCard({
   game,
+  heading: Heading,
   ...coverProps
-}: { game: GameSummary } & Omit<CoverProps, "src">) {
+}: GameCardProps) {
   const facts = [game.genre, game.year].filter(Boolean).join(", ");
 
   return (
@@ -15,9 +22,9 @@ export function GameCard({
       <article className="flex flex-col gap-2.5">
         <Cover src={game.cover} {...coverProps} />
         <div className="flex flex-col gap-1">
-          <h2 className="text-body leading-snug wrap-break-word underline-offset-4 group-hover:underline">
+          <Heading className="text-body leading-snug wrap-break-word underline-offset-4 group-hover:underline">
             {game.name}
-          </h2>
+          </Heading>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
             {facts ? <p className="text-muted-foreground">{facts}</p> : null}
             {game.rating !== null ? (

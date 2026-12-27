@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   FAKE_KEY,
@@ -73,12 +73,57 @@ test("shows the games in the order of RAWG, each with its facts and link", async
   expect(
     games.map((game) => within(game).getByRole("heading").textContent),
   ).toEqual(["Portal 2", "Limbo"]);
+  // The cards stand right under the title of the page.
+  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(2);
   expect(within(games[0]).getByRole("link")).toHaveAttribute(
     "href",
     "/games/portal-2",
   );
   expect(games[0]).toHaveTextContent("Shooter, 2011");
   expect(games[0]).toHaveTextContent("Rated 4.6");
+});
+
+const announcement = () => document.querySelector('[aria-live="polite"]');
+
+test.each([
+  ["21 games shown", 21],
+  ["1 game shown", 1],
+  ["No games found", 0],
+])("announces the result once: %s", async (text, count) => {
+  const fetchMock = fakeCatalog(async () =>
+    rawgList(
+      Array.from({ length: count }, (_, index) =>
+        rawgGame({ slug: `game-${index}` }),
+      ),
+    ),
+  );
+  await loadCatalog({ search: "portal" });
+
+  expect(announcement()).toHaveTextContent(new RegExp(`^${text}$`));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test("leaves the loading and a failure to their own announcements", async () => {
+  let answer: (response: Response) => void = () => {};
+  fakeCatalog(() => new Promise((resolve) => (answer = resolve)));
+  const stream = await renderPageShell(catalogPage());
+
+  // The region is in the page before the result.
+  expect(announcement()).toHaveTextContent(/^$/);
+
+  answer(rawgList([]));
+  await stream.allReady;
+  cleanup();
+
+  const fetchMock = fakeCatalog(
+    async () => new Response(null, { status: 502 }),
+  );
+  await loadCatalog();
+
+  expect(screen.getByRole("alert")).toBeInTheDocument();
+  expect(announcement()).toHaveTextContent(/^$/);
+  // A failure is not cached, so a second request would really go out.
+  expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
 test("sends covers through the image optimizer", async () => {

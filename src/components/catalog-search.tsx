@@ -2,7 +2,8 @@
 
 import { SearchIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type SubmitEvent, useId, useState } from "react";
+import { type SubmitEvent, use, useId, useState } from "react";
+import { GenreChangeContext } from "@/components/genre-change";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
@@ -24,12 +25,23 @@ export function CatalogSearch({ query }: { query: CatalogQuery }) {
   const href = catalogHref(query);
   const [text, setText] = useState(query.search);
   const [shownHref, setShownHref] = useState(href);
+  const { genreChange } = use(GenreChangeContext);
+  const [seenGenreChange, setSeenGenreChange] = useState(genreChange);
 
   // The address changed, for example after Back. A `key` would also reset the
   // text, but the field would lose the focus after each search.
   if (href !== shownHref) {
     setShownHref(href);
-    setText(query.search);
+    setSeenGenreChange(genreChange);
+    // A new genre keeps the text that is not submitted yet. It does so once:
+    // Back and Forward can repeat the same change of address.
+    const isNewGenre =
+      genreChange !== seenGenreChange &&
+      genreChange?.from === shownHref &&
+      genreChange.to === href;
+    if (!isNewGenre) {
+      setText(query.search);
+    }
   }
 
   function submit(event: SubmitEvent<HTMLFormElement>) {

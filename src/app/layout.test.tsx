@@ -49,3 +49,16 @@ test("gives the Catalog its title and description", () => {
   expect(catalogMetadata.title).toBe("Catalog");
   expect(catalogMetadata.description).toBeTruthy();
 });
+
+test("starts every page with a link that skips the header", () => {
+  const html = renderToStaticMarkup(
+    <RootLayout params={Promise.resolve({})}>
+      <main />
+    </RootLayout>,
+  );
+  render(<div dangerouslySetInnerHTML={{ __html: html }} />);
+
+  const [first] = screen.getAllByRole("link");
+  expect(first).toHaveTextContent("Skip to content");
+  expect(first).toHaveAttribute("href", "#content");
+});

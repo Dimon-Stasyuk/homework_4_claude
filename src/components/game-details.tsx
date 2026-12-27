@@ -6,8 +6,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { GameDetails as Game } from "@/lib/rawg";
 import { Cover } from "./cover";
 
+// Without `grid-cols-1`, a very long word would make the page wider than a phone.
 const COLUMNS =
-  "grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_20rem]";
+  "grid grid-cols-1 items-start gap-10 md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_20rem]";
 
 const DATE = new Intl.DateTimeFormat("en-US", {
   dateStyle: "long",
@@ -107,7 +108,10 @@ export function FactPanel({
       {game.website ? (
         <Fact name="Official website">
           <dd className="min-w-0 wrap-anywhere">
-            <a href={game.website} className="underline underline-offset-4">
+            <a
+              href={game.website}
+              className="underline underline-offset-4 hover:decoration-2"
+            >
               {new URL(game.website).hostname.replace(/^www\./, "")}
             </a>
           </dd>

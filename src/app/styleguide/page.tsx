@@ -20,6 +20,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Toggle } from "@/components/ui/toggle";
 import { SampleCover } from "./sample-cover";
 import {
   contrast,
@@ -53,6 +54,8 @@ const BUTTON_VARIANTS = [
 ] as const;
 
 const BUTTON_STATES = ["default", "hover", "focus", "active", "disabled"];
+
+const TOGGLE_STATES = ["default", "hover", "focus", "selected", "disabled"];
 
 const GENRES = [
   { slug: "adventure", name: "Adventure" },
@@ -163,7 +166,7 @@ export default function StyleguidePage() {
         </div>
       </Section>
 
-      <Section title="Buttons">
+      <Section title="Buttons and links">
         <div
           className="overflow-x-auto"
           tabIndex={0}
@@ -209,6 +212,17 @@ export default function StyleguidePage() {
             </tbody>
           </table>
         </div>
+        <p className="flex flex-wrap gap-6">
+          <a href="#content" className="underline-offset-4 hover:underline">
+            Link in the header
+          </a>
+          <a
+            href="#content"
+            className="underline underline-offset-4 hover:decoration-2"
+          >
+            Link in a text
+          </a>
+        </p>
       </Section>
 
       <Section title="Search, filter and pages">
@@ -241,6 +255,23 @@ export default function StyleguidePage() {
           </Field>
         </FieldGroup>
         <GenreFilter genres={GENRES} query={SAMPLE_QUERY} />
+        <div
+          role="group"
+          aria-label="Filter states"
+          className="flex flex-wrap gap-2"
+        >
+          {TOGGLE_STATES.map((state) => (
+            <Toggle
+              key={state}
+              size="lg"
+              data-preview={state}
+              defaultPressed={state === "selected"}
+              disabled={state === "disabled"}
+            >
+              {state}
+            </Toggle>
+          ))}
+        </div>
         <GenresFailed />
         <CatalogPages query={SAMPLE_QUERY} hasNextPage />
       </Section>
@@ -250,7 +281,7 @@ export default function StyleguidePage() {
           <SampleCover />
           <div className="flex flex-col gap-6">
             <div className="max-w-xs">
-              <GameCard game={SAMPLE_GAME} />
+              <GameCard game={SAMPLE_GAME} heading="h3" />
             </div>
             <div className="flex flex-wrap gap-2">
               <Badge variant="secondary">Adventure</Badge>
@@ -274,7 +305,14 @@ export default function StyleguidePage() {
           <div aria-hidden>
             <GameCardSkeleton />
           </div>
-          <RequestFailed />
+          <div className="flex flex-col gap-8">
+            <RequestFailed />
+            <RequestFailed>
+              <h3 className="text-heading font-normal">
+                We couldn&apos;t load this game
+              </h3>
+            </RequestFailed>
+          </div>
           <NoGamesFound>
             <h3>No games found</h3>
           </NoGamesFound>

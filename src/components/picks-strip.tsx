@@ -10,13 +10,13 @@ const CELL = "w-60 shrink-0 snap-start md:w-64";
 
 const COVER_SIZES = "(min-width: 48rem) 256px, 240px";
 
-/** The Picks in one row that scrolls sideways. */
+/** The Picks in one row that scrolls sideways. Put it under an `h2`. */
 export function PicksStrip({ games }: { games: GameSummary[] }) {
   return (
     <ul className={STRIP}>
       {games.map((game) => (
         <li key={game.slug} className={CELL}>
-          <GameCard game={game} sizes={COVER_SIZES} />
+          <GameCard game={game} heading="h3" sizes={COVER_SIZES} />
         </li>
       ))}
     </ul>

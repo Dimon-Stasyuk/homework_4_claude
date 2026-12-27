@@ -10,7 +10,7 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-secondary text-secondary-foreground not-aria-pressed:hover:bg-muted",
+          "bg-secondary text-secondary-foreground not-aria-pressed:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_10%)]",
         outline:
           "border border-input bg-transparent not-aria-pressed:hover:bg-muted",
       },
