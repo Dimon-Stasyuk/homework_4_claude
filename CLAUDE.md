@@ -2,6 +2,10 @@
 
 When you write or change frontend code, use the `modern-web-guidance`, `vercel-react-best-practices` and `vercel-composition-patterns` skills.
 
+## Design system
+
+Before you build or change UI, read `DESIGN.md`. Use its tokens and components, and keep `DESIGN.md`, `src/app/globals.css` and the `/styleguide` page in step.
+
 ## Tickets
 
 - Mark a ticket as done (close the issue) only after I explicitly say that the review has passed.
