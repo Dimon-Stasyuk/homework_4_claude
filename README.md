@@ -1,6 +1,6 @@
 # homework-4-claude
 
-Project skeleton without business logic. The name is temporary.
+Vesper, a video game catalog with data from RAWG. The project name is temporary.
 
 ## Stack
 
@@ -37,9 +37,9 @@ Project skeleton without business logic. The name is temporary.
 
 ## Environment variables
 
-| Variable       | Description                                      |
-| -------------- | ------------------------------------------------ |
-| `RAWG_API_KEY` | RAWG API key. Server-side only, not used so far. |
+| Variable       | Description                     |
+| -------------- | ------------------------------- |
+| `RAWG_API_KEY` | RAWG API key. Server-side only. |
 
 ## Scripts
 
@@ -62,7 +62,8 @@ DESIGN.md        # Design rules and tokens of the Vesper theme
 src/
 ├── app/         # Routes, layouts and global styles
 ├── components/  # Shared components
-└── lib/         # Shared utilities
+├── lib/         # Shared utilities and access to RAWG
+└── test/        # Test helpers
 ```
 
 The `/styleguide` route shows the design system in the running app.

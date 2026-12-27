@@ -1,12 +1,8 @@
-import {
-  CircleAlertIcon,
-  SearchIcon,
-  SearchXIcon,
-  StarIcon,
-} from "lucide-react";
+import { SearchIcon, SearchXIcon } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { GameCard } from "@/components/game-card";
+import { RequestFailed } from "@/components/request-failed";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,7 +38,7 @@ import {
 } from "./tokens";
 
 export const metadata: Metadata = {
-  title: "Vesper styleguide",
+  title: "Styleguide",
   robots: { index: false },
 };
 
@@ -67,6 +63,16 @@ const BUTTON_VARIANTS = [
 const BUTTON_STATES = ["default", "hover", "focus", "active", "disabled"];
 
 const GENRES = ["All genres", "Adventure", "Puzzle", "Racing", "Strategy"];
+
+/** Without a cover, so that the card shows the placeholder. */
+const SAMPLE_GAME = {
+  slug: "portal-2",
+  name: "Portal 2",
+  cover: null,
+  genre: "Shooter",
+  year: "2011",
+  rating: 4.6,
+};
 
 const RULES = [
   [
@@ -246,26 +252,16 @@ export default function StyleguidePage() {
 
       <Section title="Game and badges">
         <div className="grid gap-8 md:grid-cols-2">
-          <article className="flex flex-col gap-2.5">
-            <SampleCover />
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3 className="text-heading">Saltglass Harbor</h3>
-                <p className="text-muted-foreground">Adventure, 2024</p>
-              </div>
-              <p className="flex items-center gap-1.5 font-semibold">
-                <StarIcon
-                  aria-hidden
-                  className="size-4 fill-accent text-accent"
-                />
-                <span className="sr-only">Rated</span> 4.6
-              </p>
+          <SampleCover />
+          <div className="flex flex-col gap-6">
+            <div className="max-w-xs">
+              <GameCard game={SAMPLE_GAME} />
             </div>
-          </article>
-          <div className="flex flex-wrap content-start gap-2">
-            <Badge variant="secondary">Adventure</Badge>
-            <Badge variant="outline">PlayStation 5</Badge>
-            <Badge>New</Badge>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="secondary">Adventure</Badge>
+              <Badge variant="outline">PlayStation 5</Badge>
+              <Badge>New</Badge>
+            </div>
           </div>
         </div>
       </Section>
@@ -277,13 +273,7 @@ export default function StyleguidePage() {
             <Skeleton className="h-6 w-3/5" />
             <Skeleton className="h-4 w-2/5" />
           </div>
-          <Alert variant="destructive" role="note">
-            <CircleAlertIcon />
-            <AlertTitle>The catalog did not load</AlertTitle>
-            <AlertDescription>
-              The game service is not answering. Wait a minute, then try again.
-            </AlertDescription>
-          </Alert>
+          <RequestFailed />
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">

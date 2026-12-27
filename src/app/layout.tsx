@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree, Tenor_Sans } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 import "./globals.css";
@@ -17,7 +18,8 @@ const tenorSans = Tenor_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Vesper",
+  title: { default: "Vesper", template: "%s · Vesper" },
+  description: "A video game catalog for browsing and looking up games.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -28,12 +30,35 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn(figtree.variable, tenorSans.variable)}
       suppressHydrationWarning
     >
-      <body>
+      <body className="flex min-h-dvh flex-col">
         <ThemeProvider attribute="class" disableTransitionOnChange>
-          <header className="flex justify-end px-5 py-3.5 md:px-12">
+          <header className="flex items-center gap-6 px-5 py-3.5 md:px-12">
+            <nav aria-label="Main" className="flex flex-1 items-center gap-6">
+              <Link
+                href="/"
+                className="flex min-h-11 items-center font-heading text-heading"
+              >
+                Vesper
+              </Link>
+              <Link
+                href="/games"
+                className="flex min-h-11 items-center underline-offset-4 hover:underline"
+              >
+                Catalog
+              </Link>
+            </nav>
             <ThemeToggle />
           </header>
-          {children}
+          <div className="flex-1">{children}</div>
+          <footer className="border-t px-5 py-6 text-sm text-muted-foreground md:px-12">
+            Game data and images from{" "}
+            <a
+              href="https://rawg.io"
+              className="text-foreground underline underline-offset-4"
+            >
+              RAWG
+            </a>
+          </footer>
         </ThemeProvider>
       </body>
     </html>

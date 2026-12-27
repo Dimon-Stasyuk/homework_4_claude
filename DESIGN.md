@@ -94,7 +94,8 @@ restyle them before first use.
   make it bold: the browser would fake it.
 - Figtree sets everything else. Use 400 for text, 500 and 600 for emphasis.
 - Use `text-display` once per page at most, `text-title` for game titles on the
-  details page, `text-heading` for sections and `text-body` for descriptions.
+  details page and the first game of the catalog, `text-heading` for sections
+  and `text-body` for descriptions and the names on game cards.
 - Keep running text under 65 characters a line. Never go below 14px.
 
 ## Layout
@@ -119,11 +120,13 @@ depth comes from the art and from surface color.
 | Need              | Use                                                         |
 | ----------------- | ----------------------------------------------------------- |
 | Action            | `Button`, `size="lg"` for page actions                      |
+| Game              | `GameCard`; `GameGrid` for the catalog mosaic               |
+| Cover             | `Cover`, with a neutral placeholder when there is no image  |
 | Search            | `Field` with `InputGroup`                                   |
 | Genre filter      | `ToggleGroup`, `size="lg"`, one value at a time             |
 | Platform or genre | `Badge`, `secondary` or `outline`                           |
 | Loading           | `Skeleton` in the shape of the content                      |
-| Request failed    | `Alert`, `destructive`: what happened and what to do        |
+| Request failed    | `RequestFailed`, a `destructive` `Alert` with "Try again"   |
 | Nothing found     | `Empty` with a button that clears the search and the filter |
 
 Page-level controls are 44px high. The `sm` and `xs` sizes are for dense places
@@ -152,6 +155,6 @@ button after what it does: "See details", "Browse the catalog".
 
 ## Known gaps
 
-- The home, catalog and details pages are not built yet.
+- The home and details pages are not built yet.
 - Contrast over real cover art is not measured yet. Check it once the pages show
   real images.
