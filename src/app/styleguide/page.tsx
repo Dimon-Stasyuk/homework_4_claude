@@ -7,6 +7,7 @@ import { FactPanel } from "@/components/game-details";
 import { GameNotFound } from "@/components/game-not-found";
 import { GenreFilter, GenresFailed } from "@/components/genre-filter";
 import { NoGamesFound } from "@/components/no-games-found";
+import { PicksStrip } from "@/components/picks-strip";
 import { RequestFailed } from "@/components/request-failed";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -71,6 +72,11 @@ const SAMPLE_GAME = {
   year: "2011",
   rating: 4.6,
 };
+
+const SAMPLE_PICKS = Array.from({ length: 8 }, (_, index) => ({
+  ...SAMPLE_GAME,
+  slug: `sample-${index + 1}`,
+}));
 
 const SAMPLE_FACTS = {
   genres: ["Shooter", "Puzzle"],
@@ -254,6 +260,10 @@ export default function StyleguidePage() {
             <FactPanel game={SAMPLE_FACTS} />
           </div>
         </div>
+      </Section>
+
+      <Section title="Picks">
+        <PicksStrip games={SAMPLE_PICKS} />
       </Section>
 
       <Section title="Loading, errors and empty results">

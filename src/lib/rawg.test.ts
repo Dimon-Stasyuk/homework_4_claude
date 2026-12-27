@@ -9,7 +9,7 @@ import {
   rawgList,
   resetRawg,
 } from "@/test/fake-rawg";
-import { getGame, getGenres, searchCatalog } from "./rawg";
+import { getGame, getGenres, getPicks, searchCatalog } from "./rawg";
 
 let log: ReturnType<typeof vi.spyOn>;
 
@@ -416,4 +416,58 @@ test.each([
 
   expect(await getGame("portal-2")).toEqual({ status: "failed" });
   expect(log.mock.calls).toEqual([[message]]);
+});
+
+test("asks RAWG for the 8 most popular games of the last 12 months", async () => {
+  const fetchMock = fakeRawg(async () => rawgList([rawgGame()]));
+
+  vi.setSystemTime("2026-12-27T10:00:00Z");
+  await getPicks();
+  // The range moves forward with the date.
+  vi.setSystemTime("2027-01-05T10:00:00Z");
+  await getPicks();
+
+  const [first, second] = fetchMock.mock.calls.map(
+    ([input]) => new URL(String(input)),
+  );
+  expect(first.origin + first.pathname).toBe("https://api.rawg.io/api/games");
+  expect(Object.fromEntries(first.searchParams)).toEqual({
+    key: FAKE_KEY,
+    dates: "2025-12-27,2026-12-27",
+    ordering: "-added",
+    page_size: "8",
+  });
+  expect(second.searchParams.get("dates")).toBe("2026-01-05,2027-01-05");
+});
+
+test("returns the Picks with the facts for a card, and nothing with the key", async () => {
+  fakeRawg(async () => rawgList([rawgGame()]));
+
+  const result = await getPicks();
+
+  expect(result).toEqual({
+    ok: true,
+    games: [
+      {
+        slug: "portal-2",
+        name: "Portal 2",
+        cover: "https://media.rawg.io/media/games/328/portal-2.jpg",
+        genre: "Shooter",
+        year: "2011",
+        rating: 4.58,
+      },
+    ],
+  });
+  expect(JSON.stringify(result)).not.toContain(FAKE_KEY);
+});
+
+test.each([
+  ["a bad status", async () => new Response(null, { status: 502 })],
+  ["no games", async () => rawgList([])],
+])("reports Picks with %s as a failure", async (_, respond) => {
+  fakeRawg(respond);
+
+  expect(await getPicks()).toEqual({ ok: false });
+  expect(log).toHaveBeenCalledTimes(1);
+  expect(log.mock.calls[0][0]).toContain("path /api/games");
 });

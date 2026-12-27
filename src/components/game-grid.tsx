@@ -1,6 +1,5 @@
-import { Skeleton } from "@/components/ui/skeleton";
 import { CATALOG_PAGE_SIZE, type GameSummary } from "@/lib/rawg";
-import { GameCard } from "./game-card";
+import { GameCard, GameCardSkeleton } from "./game-card";
 
 // The first game takes four cells from `md` up, so 21 games fill 3 or 4 columns.
 // On phones it takes one full row, and the other 20 fill 2 columns.
@@ -40,10 +39,8 @@ export function GameGridSkeleton() {
       <span className="sr-only">Loading games</span>
       <div aria-hidden className={GRID}>
         {Array.from({ length: CATALOG_PAGE_SIZE }, (_, index) => (
-          <div key={index} className={`${CELL} flex flex-col gap-2.5`}>
-            <Skeleton className="aspect-video w-full rounded-lg" />
-            <Skeleton className="h-6 w-3/5" />
-            <Skeleton className="h-4 w-2/5" />
+          <div key={index} className={CELL}>
+            <GameCardSkeleton />
           </div>
         ))}
       </div>
