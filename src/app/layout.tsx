@@ -56,11 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <NavigationFocus targetId="content" />
           </Suspense>
           {/* Not a control, so it takes the focus without a ring. */}
-          <div
-            id="content"
-            tabIndex={-1}
-            className="flex-1 shadow-none outline-none"
-          >
+          <div id="content" className="flex-1 shadow-none outline-none">
             {children}
           </div>
           <footer className="border-t px-5 py-6 text-sm text-muted-foreground md:px-12">

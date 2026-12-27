@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import Link from "next/link";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { NavigationFocus } from "./navigation-focus";
 
 const address = { pathname: "/", search: "" };
@@ -12,18 +12,23 @@ vi.mock("next/navigation", () => ({
 
 beforeEach(() => {
   Object.assign(address, { pathname: "/", search: "" });
-  // jsdom has no layout, so it does not have this method.
-  Element.prototype.checkVisibility = function () {
-    return !this.closest("[hidden]");
-  };
+  // jsdom has no layout: give every element that is not hidden one box.
+  vi.spyOn(Element.prototype, "getClientRects").mockImplementation(function (
+    this: Element,
+  ) {
+    const boxes = this.closest("[hidden]") ? [] : [new DOMRect()];
+    return boxes as unknown as DOMRectList;
+  });
 });
+
+afterEach(() => vi.restoreAllMocks());
 
 function Site({ children }: { children: React.ReactNode }) {
   return (
     <>
       <NavigationFocus targetId="content" />
       <Link href="/games">Catalog</Link>
-      <div id="content" data-testid="content" tabIndex={-1}>
+      <div id="content" data-testid="content">
         {children}
       </div>
     </>
@@ -81,4 +86,23 @@ test("leaves the focus on a control that stays on the page", () => {
   rerender(<Site>The next page</Site>);
 
   expect(headerLink).toHaveFocus();
+});
+
+// Otherwise a click on plain text would focus the content, and the next Tab
+// would start from the top of the page.
+test.each([
+  ["loses the focus", (content: HTMLElement) => content.blur()],
+  ["is clicked", (content: HTMLElement) => fireEvent.pointerDown(content)],
+])("makes the content plain again when it %s", (_, act) => {
+  const { rerender } = render(<Site>{link}</Site>);
+  const content = screen.getByTestId("content");
+  expect(content).not.toHaveAttribute("tabindex");
+
+  screen.getByRole("link", { name: "Portal 2" }).focus();
+  address.pathname = "/games/portal-2";
+  rerender(<Site>The next page</Site>);
+  expect(content).toHaveFocus();
+  act(content);
+
+  expect(content).not.toHaveAttribute("tabindex");
 });
