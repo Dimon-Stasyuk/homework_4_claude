@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { CatalogPages } from "@/components/catalog-pages";
 import { CatalogSearch } from "@/components/catalog-search";
-import { GameCard } from "@/components/game-card";
+import { GameCard, GameCardSkeleton } from "@/components/game-card";
 import { FactPanel } from "@/components/game-details";
 import { GameNotFound } from "@/components/game-not-found";
 import { GenreFilter, GenresFailed } from "@/components/genre-filter";
 import { NoGamesFound } from "@/components/no-games-found";
+import { PicksStrip } from "@/components/picks-strip";
 import { RequestFailed } from "@/components/request-failed";
+import { Welcome } from "@/components/welcome";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +20,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { SampleCover } from "./sample-cover";
 import {
   contrast,
@@ -71,6 +72,11 @@ const SAMPLE_GAME = {
   year: "2011",
   rating: 4.6,
 };
+
+const SAMPLE_PICKS = Array.from({ length: 8 }, (_, index) => ({
+  ...SAMPLE_GAME,
+  slug: `sample-${index + 1}`,
+}));
 
 const SAMPLE_FACTS = {
   genres: ["Shooter", "Puzzle"],
@@ -256,12 +262,17 @@ export default function StyleguidePage() {
         </div>
       </Section>
 
+      <Section title="Welcome block and Picks">
+        <Welcome>
+          <h3>Find your next game</h3>
+        </Welcome>
+        <PicksStrip games={SAMPLE_PICKS} />
+      </Section>
+
       <Section title="Loading, errors and empty results">
         <div className="grid items-start gap-8 md:grid-cols-3">
-          <div className="flex flex-col gap-2.5" aria-hidden>
-            <Skeleton className="aspect-video w-full" />
-            <Skeleton className="h-6 w-3/5" />
-            <Skeleton className="h-4 w-2/5" />
+          <div aria-hidden>
+            <GameCardSkeleton />
           </div>
           <RequestFailed />
           <NoGamesFound>

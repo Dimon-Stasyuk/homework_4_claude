@@ -3,14 +3,15 @@
 Vesper, a video game catalog with data from [RAWG](https://rawg.io). The project
 name is temporary.
 
-The Catalog at `/games` shows games with their cover, genre, year and rating, 21
-on a page, the most popular first. A visitor can search it by name and filter
-it by one genre. The search, the genre and the page number are in the address,
-such as `/games?search=portal&genre=puzzle&page=2`.
-Each game has its own page, such as `/games/portal-2`, with its
-description and facts. Only the server sends requests to RAWG, so the API key
-never reaches the browser. The server caches the data and refreshes it after 24
-hours, and the genres after 7 days. The site has a light and a dark theme.
+The home page shows the Picks: the eight most popular games released in the last
+12 months. The Catalog at `/games` shows games with their cover, genre, year and
+rating, 21 on a page, the most popular first. A visitor can search it by name
+and filter it by one genre. The search, the genre and the page number are in the
+address, such as `/games?search=portal&genre=puzzle&page=2`. Each game has its
+own page, such as `/games/portal-2`, with its description and facts. Only the
+server sends requests to RAWG, so the API key never reaches the browser. The
+server caches the data and refreshes it after 24 hours, and the genres after 7
+days. The site has a light and a dark theme.
 
 ## Stack
 
@@ -71,7 +72,7 @@ another branch to a preview. Previews use the same RAWG request limit.
 If you add or change the key later, redeploy the project: existing deployments
 keep the old value.
 
-If the Catalog shows "We couldn't load the games", look for `RAWG request failed`
+If a page shows "We couldn't load the games", look for `RAWG request failed`
 in the runtime logs of the project. The message names the cause and never
 contains the key.
 

@@ -1,5 +1,6 @@
 import { StarIcon } from "lucide-react";
 import Link from "next/link";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { GameSummary } from "@/lib/rawg";
 import { Cover, type CoverProps } from "./cover";
 
@@ -32,5 +33,16 @@ export function GameCard({
         </div>
       </article>
     </Link>
+  );
+}
+
+/** The shape of a card. Hide it from screen readers and announce the loading once. */
+export function GameCardSkeleton() {
+  return (
+    <div className="flex flex-col gap-2.5">
+      <Skeleton className="aspect-video w-full rounded-lg" />
+      <Skeleton className="h-6 w-3/5" />
+      <Skeleton className="h-4 w-2/5" />
+    </div>
   );
 }

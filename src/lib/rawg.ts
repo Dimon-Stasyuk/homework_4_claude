@@ -8,6 +8,7 @@ const API_URL = "https://api.rawg.io/api";
 const TIMEOUT_MS = 8_000;
 /** The mosaic in GameGrid is built for this number of games. */
 export const CATALOG_PAGE_SIZE = 21;
+export const PICKS_COUNT = 8;
 
 /** Keeps a slug from an address, such as "..", from changing the RAWG path. */
 const SLUG = /^[\w-]+$/;
@@ -39,6 +40,8 @@ export type Genre = { slug: string; name: string };
 export type GenresResult = { ok: true; genres: Genre[] } | { ok: false };
 
 type GamesPage = { games: GameSummary[]; hasNextPage: boolean };
+
+export type PicksResult = { ok: true; games: GameSummary[] } | { ok: false };
 
 export type CatalogResult = ({ ok: true } & GamesPage) | { ok: false };
 
@@ -89,6 +92,16 @@ type RawgGameDetails = RawgGame & {
   esrb_rating?: Named | null;
 };
 
+/** Gets the Picks: the most popular games released in the last 12 months. */
+export async function getPicks(): Promise<PicksResult> {
+  try {
+    return { ok: true, games: await fetchPicks() };
+  } catch {
+    // The cause is already in the log.
+    return { ok: false };
+  }
+}
+
 /**
  * Gets one page of the Catalog, 21 games at most. Without a search, the most
  * popular games come first. A page past the end and an unknown genre have no
@@ -138,6 +151,29 @@ export const getGame = cache(async (slug: string): Promise<GameResult> => {
 
 // Failures are thrown, not returned: Next.js does not cache a function that
 // throws, so a failure cannot replace good data or stay for 24 hours.
+async function fetchPicks(): Promise<GameSummary[]> {
+  "use cache: remote";
+  cacheLife("days");
+
+  // The date is read here, not passed in: as a part of the cache key it would
+  // drop the old Picks at midnight, before the new ones are known to load.
+  const to = new Date();
+  const from = new Date(to);
+  from.setUTCFullYear(to.getUTCFullYear() - 1);
+
+  const { path, status, body } = await request("/games", {
+    dates: `${toIsoDate(from)},${toIsoDate(to)}`,
+    ordering: "-added",
+    page_size: String(PICKS_COUNT),
+  });
+  const list = body as { results?: RawgGame[] } | null;
+  // An empty list would leave the home page bare for a day, so it is a failure.
+  if (!Array.isArray(list?.results) || list.results.length === 0) {
+    throw failure(`invalid response, status ${status}, path ${path}`);
+  }
+  return list.results.map(toGameSummary);
+}
+
 async function fetchCatalogPage(
   search: string,
   genre: string,
@@ -263,6 +299,10 @@ function failure(reason: string) {
   // Next.js logs the error again in production. Keep file paths out of that log.
   error.stack = message;
   return error;
+}
+
+function toIsoDate(date: Date) {
+  return date.toISOString().slice(0, 10);
 }
 
 function toGameSummary(game: RawgGame): GameSummary {

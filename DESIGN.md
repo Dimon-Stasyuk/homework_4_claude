@@ -103,7 +103,9 @@ restyle them before first use.
 - Work in steps of 4px. Page gutters are 20px on phones and 48px from `md` up.
 - Covers are 16:9, cropped with `object-cover`.
 - **Home:** a full-bleed cover with the welcome text over a fade to
-  `background`, then a strip of picks.
+  `background`, then the Picks in one row that scrolls sideways. The fade is at
+  least 75% `background` behind the text: then `foreground` text keeps 4.5:1 over
+  any picture. Don't put `muted-foreground` text there.
 - **Catalog:** search and genre filter above a mosaic. The first game spans two
   columns and two rows. On phones the mosaic has two columns, and the first game
   spans both.
@@ -123,6 +125,8 @@ depth comes from the art and from surface color.
 | ----------------- | ------------------------------------------------------------------ |
 | Action            | `Button`, `size="lg"` for page actions                             |
 | Game              | `GameCard`; `GameGrid` for the catalog mosaic                      |
+| Welcome block     | `Welcome` with a `WelcomeCover` behind the text                    |
+| Picks             | `PicksStrip`                                                       |
 | Facts of a game   | `FactPanel`, which hides the facts that are missing                |
 | Cover             | `Cover`, with a neutral placeholder when there is no image         |
 | Search            | `CatalogSearch`, a `Field` with `InputGroup` and a "Search" button |
@@ -157,9 +161,3 @@ you add one.
 
 The interface is in English. Use sentence case and plain verbs, and name a
 button after what it does: "See details", "Browse the catalog".
-
-## Known gaps
-
-- The home page is not built yet.
-- Contrast over the cover of the home page is not measured yet. Check it once the
-  page is built.
