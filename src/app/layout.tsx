@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Figtree, Tenor_Sans } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import Link from "next/link";
+import { Suspense } from "react";
+import { NavigationFocus } from "@/components/navigation-focus";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 import "./globals.css";
@@ -49,7 +51,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </nav>
             <ThemeToggle />
           </header>
-          <div className="flex-1">{children}</div>
+          {/* The address is known only in the browser or at request time. */}
+          <Suspense fallback={null}>
+            <NavigationFocus targetId="content" />
+          </Suspense>
+          {/* Not a control, so it takes the focus without a ring. */}
+          <div id="content" className="flex-1 shadow-none outline-none">
+            {children}
+          </div>
           <footer className="border-t px-5 py-6 text-sm text-muted-foreground md:px-12">
             Game data and images from{" "}
             <a

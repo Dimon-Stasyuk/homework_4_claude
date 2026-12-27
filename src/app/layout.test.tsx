@@ -28,6 +28,11 @@ test("puts the header links, the theme toggle and the RAWG link on every page", 
   );
   expect(header.getByRole("button")).toHaveTextContent(/theme/);
 
+  // `NavigationFocus` finds the page content by this id.
+  expect(document.getElementById("content")).toContainElement(
+    screen.getByRole("main"),
+  );
+
   const footer = screen.getByRole("contentinfo");
   expect(footer).toHaveTextContent("Game data and images from RAWG");
   expect(within(footer).getByRole("link", { name: "RAWG" })).toHaveAttribute(
