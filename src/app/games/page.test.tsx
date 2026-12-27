@@ -4,6 +4,7 @@ import {
   FAKE_KEY,
   fakeRawg,
   rawgGame,
+  rawgGenres,
   rawgInvalidPage,
   rawgList,
   resetRawg,
@@ -21,6 +22,20 @@ beforeEach(() => {
 
 afterEach(resetRawg);
 
+/** Answers the requests for games and genres. Returns the mock for the games. */
+function fakeCatalog(
+  games: typeof fetch,
+  genres: typeof fetch = async () => rawgGenres(),
+) {
+  const gamesMock = vi.fn(games);
+  fakeRawg((input, init) =>
+    new URL(String(input)).pathname === "/api/genres"
+      ? genres(input, init)
+      : gamesMock(input, init),
+  );
+  return gamesMock;
+}
+
 type SearchParams = Record<string, string | string[] | undefined>;
 
 const catalogPage = (searchParams: SearchParams = {}) => (
@@ -34,7 +49,7 @@ const loadCatalog = (searchParams?: SearchParams) =>
   renderPage(catalogPage(searchParams));
 
 /** What the page asked RAWG for, without the key. */
-function requestedParams(fetchMock: ReturnType<typeof fakeRawg>) {
+function requestedParams(fetchMock: ReturnType<typeof fakeCatalog>) {
   expect(fetchMock).toHaveBeenCalledTimes(1);
   const { searchParams } = new URL(String(fetchMock.mock.calls[0][0]));
   searchParams.delete("key");
@@ -43,7 +58,7 @@ function requestedParams(fetchMock: ReturnType<typeof fakeRawg>) {
 }
 
 test("shows the games in the order of RAWG, each with its facts and link", async () => {
-  fakeRawg(async () =>
+  fakeCatalog(async () =>
     rawgList([
       rawgGame(),
       rawgGame({ slug: "limbo", name: "Limbo", released: "2010-07-21" }),
@@ -67,7 +82,7 @@ test("shows the games in the order of RAWG, each with its facts and link", async
 });
 
 test("sends covers through the image optimizer", async () => {
-  fakeRawg(async () => rawgList([rawgGame()]));
+  fakeCatalog(async () => rawgList([rawgGame()]));
   await loadCatalog();
 
   const cover = document.querySelector("li img");
@@ -76,7 +91,7 @@ test("sends covers through the image optimizer", async () => {
 });
 
 test("leaves out the facts that RAWG does not have", async () => {
-  fakeRawg(async () =>
+  fakeCatalog(async () =>
     rawgList([
       rawgGame({
         background_image: null,
@@ -96,7 +111,7 @@ test("leaves out the facts that RAWG does not have", async () => {
 
 test("shows a skeleton while the games load", async () => {
   let answer: (response: Response) => void = () => {};
-  fakeRawg(() => new Promise((resolve) => (answer = resolve)));
+  fakeCatalog(() => new Promise((resolve) => (answer = resolve)));
 
   const stream = await renderPageShell(catalogPage({ search: "limbo" }));
 
@@ -108,8 +123,56 @@ test("shows a skeleton while the games load", async () => {
   await stream.allReady;
 });
 
+test("shows the games while the genres load", async () => {
+  let answer: (response: Response) => void = () => {};
+  fakeCatalog(
+    async () => rawgList([rawgGame()]),
+    () => new Promise((resolve) => (answer = resolve)),
+  );
+
+  const stream = await renderPageShell(catalogPage());
+
+  expect(screen.queryByRole("group", { name: "Filter by genre" })).toBeNull();
+  expect(screen.getByText("Portal 2")).toBeInTheDocument();
+
+  answer(rawgGenres());
+  await stream.allReady;
+});
+
+test("shows a message in place of the filter when the genres fail", async () => {
+  fakeCatalog(
+    async () => rawgList([rawgGame()]),
+    async () => new Response(null, { status: 502 }),
+  );
+  await loadCatalog({ search: "portal" });
+
+  expect(
+    screen.getByText("We couldn't load the genres. The search still works."),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("group", { name: "Filter by genre" })).toBeNull();
+  expect(screen.getByRole("searchbox")).toHaveValue("portal");
+  expect(screen.getByRole("listitem")).toHaveTextContent("Portal 2");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("combines the search and the genre of the address", async () => {
+  const fetchMock = fakeCatalog(async () => rawgList([rawgGame()]));
+  await loadCatalog({ search: "portal", genre: "puzzle" });
+
+  expect(requestedParams(fetchMock)).toEqual({
+    search: "portal",
+    genres: "puzzle",
+  });
+  const filter = screen.getByRole("group", { name: "Filter by genre" });
+  expect(
+    within(filter)
+      .getAllByRole("button", { pressed: true })
+      .map((button) => button.textContent),
+  ).toEqual(["Puzzle"]);
+});
+
 test("shows the error message when RAWG fails", async () => {
-  fakeRawg(async () => new Response(null, { status: 502 }));
+  fakeCatalog(async () => new Response(null, { status: 502 }));
   await loadCatalog();
 
   const alert = screen.getByRole("alert");
@@ -129,14 +192,14 @@ test.each([
     },
   ],
 ])("keeps the key out of the HTML and the logs with %s", async (_, respond) => {
-  fakeRawg(respond);
+  fakeCatalog(respond, respond);
 
   expect(await loadCatalog()).not.toContain(FAKE_KEY);
   expect(JSON.stringify(log.mock.calls)).not.toContain(FAKE_KEY);
 });
 
 test("shows the results of the address and fills in the search field", async () => {
-  const fetchMock = fakeRawg(async () => rawgList([rawgGame()]));
+  const fetchMock = fakeCatalog(async () => rawgList([rawgGame()]));
   await loadCatalog({ search: "portal", page: "2" });
 
   expect(requestedParams(fetchMock)).toEqual({ search: "portal", page: "2" });
@@ -161,13 +224,25 @@ test.each([
     { search: ["portal", "limbo"], page: ["3", "4"] },
     { search: "portal", page: "3" },
   ],
+  ["a genre", { genre: "puzzle" }, { genres: "puzzle", ordering: "-added" }],
+  [
+    "spaces around the genre",
+    { genre: " puzzle " },
+    { genres: "puzzle", ordering: "-added" },
+  ],
+  [
+    "a repeated genre",
+    { genre: ["puzzle", "action"] },
+    { genres: "puzzle", ordering: "-added" },
+  ],
+  ["a blank genre", { genre: " " }, { ordering: "-added" }],
   ["page 0", { search: "portal", page: "0" }, { search: "portal" }],
   ["a negative page", { search: "portal", page: "-2" }, { search: "portal" }],
   ["a page with a fraction", { page: "1.5" }, { ordering: "-added" }],
   ["a page that is not a number", { page: "two" }, { ordering: "-added" }],
   ["an empty page", { page: "" }, { ordering: "-added" }],
 ])("asks RAWG for the right games with %s", async (_, address, params) => {
-  const fetchMock = fakeRawg(async () => rawgList([rawgGame()]));
+  const fetchMock = fakeCatalog(async () => rawgList([rawgGame()]));
   await loadCatalog(address);
 
   expect(requestedParams(fetchMock)).toEqual(params);
@@ -177,11 +252,11 @@ test.each([
   ["the first page", {}, true, { Next: "/games?page=2" }],
   [
     "a page in the middle",
-    { search: "portal & co", page: "2" },
+    { search: "portal & co", genre: "puzzle", page: "2" },
     true,
     {
-      Previous: "/games?search=portal+%26+co",
-      Next: "/games?search=portal+%26+co&page=3",
+      Previous: "/games?search=portal+%26+co&genre=puzzle",
+      Next: "/games?search=portal+%26+co&genre=puzzle&page=3",
     },
   ],
   ["the last page", { page: "3" }, false, { Previous: "/games?page=2" }],
@@ -189,7 +264,9 @@ test.each([
 ])(
   "links only to the pages that exist from %s",
   async (_, address, hasNext, links) => {
-    fakeRawg(async () => rawgList([rawgGame()], hasNext ? {} : { next: null }));
+    fakeCatalog(async () =>
+      rawgList([rawgGame()], hasNext ? {} : { next: null }),
+    );
     await loadCatalog(address);
 
     const nav = screen.queryByRole("navigation", { name: "Pages" });
@@ -208,19 +285,26 @@ test.each([
     { search: "zzz" },
     () => rawgList([], { next: null }),
   ],
+  [
+    "an unknown genre",
+    { genre: "no-such-genre" },
+    () => rawgList([], { next: null }),
+  ],
   ["a page past the end", { search: "portal", page: "999" }, rawgInvalidPage],
   ["a huge page number", { page: "9".repeat(400) }, rawgInvalidPage],
 ])("shows that nothing is found for %s", async (_, address, answer) => {
-  fakeRawg(async () => answer());
+  fakeCatalog(async () => answer());
   await loadCatalog(address);
 
   expect(
     screen.getByRole("heading", { name: "No games found" }),
   ).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Clear search" })).toHaveAttribute(
-    "href",
-    "/games",
-  );
+  expect(
+    screen.getByText("Try another name or clear the filter."),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("link", { name: "Clear search and filter" }),
+  ).toHaveAttribute("href", "/games");
   expect(screen.queryByRole("navigation", { name: "Pages" })).toBeNull();
   expect(screen.queryByRole("alert")).toBeNull();
 });

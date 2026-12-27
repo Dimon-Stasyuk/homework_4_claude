@@ -36,7 +36,7 @@ export function CatalogSearch({ query }: { query: CatalogQuery }) {
     event.preventDefault();
     const search = toSearch(text);
     setText(search);
-    router.push(catalogHref({ search, page: 1 }));
+    router.push(catalogHref({ ...query, search, page: 1 }));
   }
 
   return (
@@ -47,6 +47,9 @@ export function CatalogSearch({ query }: { query: CatalogQuery }) {
       onSubmit={submit}
       className="flex max-w-xl items-end gap-3"
     >
+      {query.genre ? (
+        <input type="hidden" name="genre" value={query.genre} />
+      ) : null}
       <Field className="flex-1">
         <FieldLabel htmlFor={id}>Search games</FieldLabel>
         <InputGroup>
