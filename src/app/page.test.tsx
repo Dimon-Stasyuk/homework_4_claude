@@ -41,7 +41,7 @@ function expectWelcome() {
 }
 
 /** The images outside the strip. */
-const backgrounds = () =>
+const welcomeCovers = () =>
   [...document.querySelectorAll("img")].filter((image) => !image.closest("li"));
 
 test("welcomes the visitor and shows the 8 Picks, each with its link", async () => {
@@ -65,7 +65,7 @@ test("welcomes the visitor and shows the 8 Picks, each with its link", async () 
     ["Game 7", "/games/game-7"],
     ["Game 8", "/games/game-8"],
   ]);
-  // The background and the strip share one request.
+  // The cover and the strip share one request.
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
@@ -73,11 +73,11 @@ test("puts the cover of the first pick behind the welcome text", async () => {
   fakeRawg(async () => rawgList(EIGHT_GAMES));
   await renderPage(<HomePage />);
 
-  expect(backgrounds()).toHaveLength(1);
-  const [background] = backgrounds();
-  expect(background).toHaveAttribute("alt", "");
-  expect(background.getAttribute("src")).toMatch(/^\/_next\/image\?/);
-  expect(background.getAttribute("src")).toContain("cover-1.jpg");
+  expect(welcomeCovers()).toHaveLength(1);
+  const [cover] = welcomeCovers();
+  expect(cover).toHaveAttribute("alt", "");
+  expect(cover.getAttribute("src")).toMatch(/^\/_next\/image\?/);
+  expect(cover.getAttribute("src")).toContain("cover-1.jpg");
 });
 
 test("welcomes the visitor without a cover", async () => {
@@ -85,7 +85,7 @@ test("welcomes the visitor without a cover", async () => {
   await renderPage(<HomePage />);
 
   expectWelcome();
-  expect(backgrounds()).toEqual([]);
+  expect(welcomeCovers()).toEqual([]);
   expect(screen.getByRole("listitem")).toHaveTextContent("Portal 2");
 });
 
@@ -112,7 +112,7 @@ test("keeps the welcome text and shows the error message when the Picks fail", a
   expect(alert).toHaveTextContent("We couldn't load the games");
   expect(within(alert).getByRole("button")).toHaveTextContent("Try again");
   expect(screen.queryByRole("listitem")).toBeNull();
-  expect(backgrounds()).toEqual([]);
+  expect(welcomeCovers()).toEqual([]);
 });
 
 test.each([

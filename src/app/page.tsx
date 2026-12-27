@@ -13,15 +13,19 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  // The background and the strip share one request, also when it fails.
+  // The cover and the strip share one request, also when it fails.
   const picks = loadPicks();
 
   return (
     <main className="flex flex-col gap-6 pb-24">
-      <Welcome>
-        <Suspense fallback={null}>
-          <FirstPickCover picks={picks} />
-        </Suspense>
+      <Welcome
+        cover={
+          <Suspense fallback={null}>
+            <FirstPickCover picks={picks} />
+          </Suspense>
+        }
+      >
+        <h1>Find your next game</h1>
       </Welcome>
       <section
         aria-labelledby="picks"

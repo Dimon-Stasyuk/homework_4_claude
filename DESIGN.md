@@ -125,7 +125,7 @@ depth comes from the art and from surface color.
 | ----------------- | ------------------------------------------------------------------ |
 | Action            | `Button`, `size="lg"` for page actions                             |
 | Game              | `GameCard`; `GameGrid` for the catalog mosaic                      |
-| Welcome block     | `Welcome` with a `WelcomeCover` as its background                  |
+| Welcome block     | `Welcome` with a `WelcomeCover` behind the text                    |
 | Picks             | `PicksStrip`                                                       |
 | Facts of a game   | `FactPanel`, which hides the facts that are missing                |
 | Cover             | `Cover`, with a neutral placeholder when there is no image         |
