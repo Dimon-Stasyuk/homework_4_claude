@@ -12,6 +12,12 @@ export const CATALOG_PAGE_SIZE = 21;
 /** Keeps a slug from an address, such as "..", from changing the RAWG path. */
 const SLUG = /^[\w-]+$/;
 
+/**
+ * For a 404. Gone after one hour: the "hours" profile could serve it for a day.
+ * Next.js requires `expire` to be longer than `revalidate`.
+ */
+const NOT_FOUND_LIFE = { stale: 300, revalidate: 3599, expire: 3600 };
+
 /** Covers from any other place would make next/image throw. See next.config.ts. */
 const COVER_URL_PREFIX = "https://media.rawg.io/media/";
 
@@ -25,9 +31,9 @@ export type GameSummary = {
   rating: number | null;
 };
 
-export type CatalogPage = { games: GameSummary[]; hasNextPage: boolean };
+type GamesPage = { games: GameSummary[]; hasNextPage: boolean };
 
-export type CatalogResult = ({ ok: true } & CatalogPage) | { ok: false };
+export type CatalogResult = ({ ok: true } & GamesPage) | { ok: false };
 
 /** What the details page shows. A fact that RAWG does not have is null or empty. */
 export type GameDetails = {
@@ -113,9 +119,8 @@ export const getGame = cache(async (slug: string): Promise<GameResult> => {
 async function fetchCatalogPage(
   search: string,
   page: number,
-): Promise<CatalogPage> {
+): Promise<GamesPage> {
   "use cache: remote";
-  cacheLife("days");
 
   const { path, status, body } = await request("/games", {
     // Any `ordering` would replace RAWG's own order, which puts the best match first.
@@ -126,8 +131,11 @@ async function fetchCatalogPage(
   // RAWG answers a page past the end with status 404 and "Invalid page.", also
   // when the search finds nothing. The first page always exists.
   if (status === 404 && page > 1) {
+    cacheLife(NOT_FOUND_LIFE);
     return { games: [], hasNextPage: false };
   }
+  cacheLife("days");
+
   const list = body as { results?: RawgGame[]; next?: string | null } | null;
   if (!Array.isArray(list?.results)) {
     throw failure(`invalid response, status ${status}, path ${path}`);
@@ -144,9 +152,7 @@ async function fetchGame(slug: string): Promise<GameResult> {
 
   const { path, status, body } = await request(`/games/${slug}`);
   if (status === 404) {
-    // Gone after one hour. The "hours" profile could serve it for a day.
-    // Next.js requires `expire` to be longer than `revalidate`.
-    cacheLife({ stale: 300, revalidate: 3599, expire: 3600 });
+    cacheLife(NOT_FOUND_LIFE);
     return { status: "not-found" };
   }
   cacheLife("days");

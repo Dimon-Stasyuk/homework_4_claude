@@ -152,6 +152,11 @@ test.each([
   ["spaces around the search", { search: "  portal " }, { search: "portal" }],
   ["a long search", { search: "a".repeat(150) }, { search: "a".repeat(100) }],
   [
+    "an emoji at the limit",
+    { search: `${"a".repeat(99)}\u{1F3AE}` },
+    { search: "a".repeat(99) },
+  ],
+  [
     "a repeated parameter",
     { search: ["portal", "limbo"], page: ["3", "4"] },
     { search: "portal", page: "3" },

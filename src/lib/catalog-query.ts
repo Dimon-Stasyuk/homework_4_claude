@@ -12,8 +12,12 @@ export const SEARCH_MAX_LENGTH = 100;
 
 /** Trims the search text and limits its length. */
 export function toSearch(text: string) {
-  // The cut can leave a space at the end.
-  return text.trim().slice(0, SEARCH_MAX_LENGTH).trimEnd();
+  // The cut can leave a space or half of an emoji at the end.
+  return text
+    .trim()
+    .slice(0, SEARCH_MAX_LENGTH)
+    .replace(/[\uD800-\uDBFF]$/, "")
+    .trimEnd();
 }
 
 export function parseCatalogQuery(params: SearchParams): CatalogQuery {
