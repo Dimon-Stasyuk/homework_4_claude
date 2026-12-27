@@ -34,11 +34,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-dvh flex-col">
         <ThemeProvider attribute="class" disableTransitionOnChange>
+          <a
+            href="#content"
+            className="absolute top-2.5 left-5 z-10 flex h-11 items-center rounded-lg bg-popover px-5 text-popover-foreground not-focus:sr-only md:left-12"
+          >
+            Skip to content
+          </a>
           <header className="flex items-center gap-6 px-5 py-3.5 md:px-12">
             <nav aria-label="Main" className="flex flex-1 items-center gap-6">
               <Link
                 href="/"
-                className="flex min-h-11 items-center font-heading text-heading"
+                className="flex min-h-11 items-center font-heading text-heading underline-offset-4 hover:underline"
               >
                 Vesper
               </Link>
@@ -63,7 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Game data and images from{" "}
             <a
               href="https://rawg.io"
-              className="text-foreground underline underline-offset-4"
+              className="text-foreground underline underline-offset-4 hover:decoration-2"
             >
               RAWG
             </a>

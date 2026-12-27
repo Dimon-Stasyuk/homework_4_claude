@@ -20,12 +20,13 @@ export function GameGrid({ games }: { games: GameSummary[] }) {
           {index === 0 ? (
             <GameCard
               game={game}
+              heading="h2"
               sizes={FIRST_COVER_SIZES}
               loading="eager"
               fetchPriority="high"
             />
           ) : (
-            <GameCard game={game} sizes={COVER_SIZES} />
+            <GameCard game={game} heading="h2" sizes={COVER_SIZES} />
           )}
         </li>
       ))}

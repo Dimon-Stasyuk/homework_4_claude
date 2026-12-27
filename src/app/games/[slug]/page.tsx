@@ -61,7 +61,13 @@ async function GameContent({ params }: Pick<Props, "params">) {
         </GameNotFound>
       );
     case "failed":
-      return <RequestFailed />;
+      return (
+        <RequestFailed>
+          <h1 className="text-heading font-normal">
+            We couldn&apos;t load this game
+          </h1>
+        </RequestFailed>
+      );
   }
 }
 

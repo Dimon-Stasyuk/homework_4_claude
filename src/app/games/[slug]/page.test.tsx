@@ -75,6 +75,17 @@ test("shows the name, cover, description and facts of a game", async () => {
   ).toHaveAttribute("href", "http://www.thinkwithportals.com/");
 });
 
+// jsdom has no layout, so this checks only the class that limits the column.
+test("keeps a very long word from widening the page on a phone", async () => {
+  const name = "a".repeat(80);
+  fakeRawg(async () => Response.json(rawgGameDetails({ name })));
+  await loadGame();
+
+  expect(
+    screen.getByRole("heading", { level: 1, name }).closest(".grid"),
+  ).toHaveClass("grid-cols-1");
+});
+
 test("hides the facts that RAWG does not have", async () => {
   fakeRawg(async () =>
     Response.json(
@@ -171,7 +182,13 @@ test("shows the error message when RAWG fails", async () => {
   await loadGame();
 
   const alert = screen.getByRole("alert");
-  expect(alert).toHaveTextContent("We couldn't load the games");
+  expect(
+    within(alert).getByRole("heading", {
+      level: 1,
+      name: "We couldn't load this game",
+    }),
+  ).toBeInTheDocument();
+  expect(alert).not.toHaveTextContent("the games");
   expect(within(alert).getByRole("button")).toHaveTextContent("Try again");
 });
 

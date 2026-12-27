@@ -67,22 +67,26 @@ the color on a page comes from the game the visitor is looking at.
 Use the semantic classes (`bg-background`, `text-muted-foreground`). Never use
 raw hex values or `dark:` color overrides in features.
 
-| Token                      | Use                                                     |
-| -------------------------- | ------------------------------------------------------- |
-| `background`, `foreground` | Page and main text                                      |
-| `card`                     | Fact panels, inputs, alerts                             |
-| `popover`                  | Menus and dialogs                                       |
-| `primary`                  | The main action and the selected filter                 |
-| `secondary`                | Unselected filters, badges, quiet actions               |
-| `muted`                    | Hover fills, skeletons, the fill behind a loading cover |
-| `muted-foreground`         | Genre, year and other supporting text                   |
-| `accent`                   | The rating star and small highlights, never a button    |
-| `destructive`              | Errors                                                  |
-| `border`, `input`          | Dividers, and the outline of controls                   |
-| `ring`                     | Keyboard focus                                          |
+| Token                      | Use                                                   |
+| -------------------------- | ----------------------------------------------------- |
+| `background`, `foreground` | Page and main text                                    |
+| `card`                     | Fact panels, inputs, alerts                           |
+| `popover`                  | Menus and dialogs                                     |
+| `primary`                  | The main action and the selected filter               |
+| `secondary`                | Unselected filters, badges, quiet actions             |
+| `muted`                    | Quiet hover fills, skeletons, the fill behind a cover |
+| `muted-foreground`         | Genre, year and other supporting text                 |
+| `accent`                   | The rating star and small highlights, never a button  |
+| `destructive`              | Errors                                                |
+| `border`, `input`          | Dividers (`border`), control outlines (`input`)       |
+| `ring`                     | Keyboard focus                                        |
 
-Text needs a contrast of at least 4.5:1. Control outlines and the focus ring
-need at least 3:1. The tests check both themes.
+On hover, a control stands out more, never less. An unselected filter mixes 10%
+`foreground` into its `secondary` fill. `muted` there would fade into the page.
+
+Text needs a contrast of at least 4.5:1. The outline of a control is `input` in
+both themes: `border` is too faint and only divides. Control outlines and the
+focus ring need at least 3:1. The tests check both themes.
 
 Both themes are complete. The site follows the system theme until the visitor
 uses the toggle. The `chart` and `sidebar` tokens still have shadcn defaults:
@@ -137,6 +141,14 @@ depth comes from the art and from surface color.
 | Request failed    | `RequestFailed`, a `destructive` `Alert` with "Try again"          |
 | Nothing found     | `NoGamesFound`, an `Empty` with "Clear search and filter"          |
 | Unknown game      | `GameNotFound`, an `Empty` with "Browse the catalog"               |
+
+`GameCard` takes its `heading` level from its place: `h3` under the heading of
+the Picks, `h2` in the catalog. `RequestFailed` is about the games by default. On
+a page without another heading, pass it a title as an `h1`.
+
+A link shows an underline on hover. A link that is always underlined gets a
+thicker one. "Skip to content" is the first link of every page and shows only
+with the keyboard focus.
 
 Page-level controls are 44px high. The `sm` and `xs` sizes are for dense places
 only.

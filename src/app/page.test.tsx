@@ -65,6 +65,8 @@ test("welcomes the visitor and shows the 8 Picks, each with its link", async () 
     ["Game 7", "/games/game-7"],
     ["Game 8", "/games/game-8"],
   ]);
+  // The cards stand under the heading of the section.
+  expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(8);
   // The cover and the strip share one request.
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
