@@ -1,7 +1,8 @@
-# homework-4-claude
+# Vesper
 
-Vesper, a video game catalog with data from [RAWG](https://rawg.io). The project
-name is temporary.
+Live app: <https://homework4claude.vercel.app>
+
+A video game catalog with data from [RAWG](https://rawg.io).
 
 The home page shows the Picks: the eight most popular games released in the last
 12 months. The Catalog at `/games` shows games with their cover, genre, year and
